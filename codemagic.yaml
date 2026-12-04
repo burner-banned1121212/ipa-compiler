@@ -1,4 +1,48 @@
- - name: Build & Package Unsigned IPA
+workflows:
+  diagnostics-pal-build:
+    name: Diagnostics Pal iOS Build
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+    scripts:
+      - name: Generate Xcode Project
+        script: |
+          cat << 'EOF' > project.yml
+          name: DiagnosticsPal
+          options:
+            bundleIdPrefix: com.diagnosticspal
+            deploymentTarget:
+              iOS: "17.0"
+          targets:
+            DiagnosticsPal:
+              type: application
+              platform: iOS
+              sources:
+                - path: .
+                  excludes:
+                    - "codemagic.yaml"
+                    - "project.yml"
+                    - "README.md"
+                    - ".github/**"
+              settings:
+                base:
+                  PRODUCT_NAME: "Diagnostics Pal"
+                  PRODUCT_BUNDLE_IDENTIFIER: com.diagnosticspal.app
+                  GENERATE_INFOPLIST_FILE: YES
+                  INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+                  INFOPLIST_KEY_UILaunchScreen_Generation: YES
+          EOF
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build & Package Unsigned IPA
         script: |
           xcodebuild \
             -project DiagnosticsPal.xcodeproj \
