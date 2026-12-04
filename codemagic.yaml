@@ -1,62 +1,28 @@
-workflows:
-  diagnostics-pal-build:
-    name: Diagnostics Pal iOS Build
-    instance_type: mac_mini_m2
-    max_build_duration: 30
-    environment:
-      xcode: latest
-    triggering:
-      events:
-        - push
-      branch_patterns:
-        - pattern: main
-          include: true
-    scripts:
-      - name: Generate or Locate Project
-        script: |
-          echo "=== Repo Contents ==="
-          find . -maxdepth 3 -not -path '*/.*'
-
-          # 1. Generate .xcodeproj if XcodeGen (project.yml) is used
-          if [ -f "project.yml" ]; then
-            echo "Found project.yml — installing XcodeGen and generating project..."
-            brew install xcodegen
-            xcodegen generate
-          fi
-
-          # 2. Generate .xcodeproj if Tuist (Project.swift) is used
-          if [ -f "Project.swift" ]; then
-            echo "Found Project.swift — installing Tuist and generating project..."
-            brew install tuist
-            tuist generate --no-open
-          fi
-
-      - name: Build Diagnostics Pal
-        script: |
-          PROJECT=$(find . -maxdepth 4 -name "*.xcodeproj" | head -n 1)
-
-          if [ -n "$PROJECT" ]; then
-            echo "Building Xcode project: $PROJECT"
-            xcodebuild -resolvePackageDependencies -project "$PROJECT"
-            SCHEME=$(xcodebuild -list -json -project "$PROJECT" | python3 -c "import sys, json; schemes = json.load(sys.stdin)['project']['schemes']; print('Diagnostics Pal' if 'Diagnostics Pal' in schemes else ('DiagnosticsPal' if 'DiagnosticsPal' in schemes else schemes[0]))")
-            echo "Using scheme: $SCHEME"
-            xcodebuild \
-              -project "$PROJECT" \
-              -scheme "$SCHEME" \
-              -destination 'generic/platform=iOS Simulator' \
-              CODE_SIGNING_ALLOWED=NO \
-              build
-          elif [ -f "Package.swift" ]; then
-            echo "Found Package.swift — building Swift Package for iOS Simulator..."
-            SCHEME=$(swift package dump-package | python3 -c "import sys, json; print(json.load(sys.stdin)['name'])")
-            xcodebuild \
-              -scheme "$SCHEME" \
-              -destination 'generic/platform=iOS Simulator' \
-              CODE_SIGNING_ALLOWED=NO \
-              build
-          else
-            echo "ERROR: No .xcodeproj, project.yml, Project.swift, or Package.swift found!"
-            exit 1
-          fi
-    artifacts:
-      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/Products/**/*.app
+name: DiagnosticsPal
+options:
+  bundleIdPrefix: com.diagnosticspal
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  DiagnosticsPal:
+    type: application
+    platform: iOS
+    sources:
+      - path: .
+        excludes:
+          - "codemagic.yaml"
+          - "project.yml"
+          - "README.md"
+          - ".github/**"
+    settings:
+      base:
+        PRODUCT_NAME: "Diagnostics Pal"
+        PRODUCT_BUNDLE_IDENTIFIER: com.diagnosticspal.app
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        GENERATE_INFOPLIST_FILE: YES
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: 1.0
