@@ -12,23 +12,51 @@ workflows:
         - pattern: main
           include: true
     scripts:
-      - name: Locate Project & Resolve Swift Packages
+      - name: Generate or Locate Project
         script: |
-          PROJECT=$(find . -maxdepth 3 -name "*.xcodeproj" | head -n 1)
-          echo "Using project: $PROJECT"
-          xcodebuild -resolvePackageDependencies -project "$PROJECT"
+          echo "=== Repo Contents ==="
+          find . -maxdepth 3 -not -path '*/.*'
+
+          # 1. Generate .xcodeproj if XcodeGen (project.yml) is used
+          if [ -f "project.yml" ]; then
+            echo "Found project.yml — installing XcodeGen and generating project..."
+            brew install xcodegen
+            xcodegen generate
+          fi
+
+          # 2. Generate .xcodeproj if Tuist (Project.swift) is used
+          if [ -f "Project.swift" ]; then
+            echo "Found Project.swift — installing Tuist and generating project..."
+            brew install tuist
+            tuist generate --no-open
+          fi
 
       - name: Build Diagnostics Pal
         script: |
-          PROJECT=$(find . -maxdepth 3 -name "*.xcodeproj" | head -n 1)
-          # Uses "Diagnostics Pal" if found, otherwise falls back to the first available scheme
-          SCHEME=$(xcodebuild -list -json -project "$PROJECT" | python3 -c "import sys, json; schemes = json.load(sys.stdin)['project']['schemes']; print('Diagnostics Pal' if 'Diagnostics Pal' in schemes else ('DiagnosticsPal' if 'DiagnosticsPal' in schemes else schemes[0]))")
-          echo "Building scheme: $SCHEME"
-          xcodebuild \
-            -project "$PROJECT" \
-            -scheme "$SCHEME" \
-            -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO \
-            build
+          PROJECT=$(find . -maxdepth 4 -name "*.xcodeproj" | head -n 1)
+
+          if [ -n "$PROJECT" ]; then
+            echo "Building Xcode project: $PROJECT"
+            xcodebuild -resolvePackageDependencies -project "$PROJECT"
+            SCHEME=$(xcodebuild -list -json -project "$PROJECT" | python3 -c "import sys, json; schemes = json.load(sys.stdin)['project']['schemes']; print('Diagnostics Pal' if 'Diagnostics Pal' in schemes else ('DiagnosticsPal' if 'DiagnosticsPal' in schemes else schemes[0]))")
+            echo "Using scheme: $SCHEME"
+            xcodebuild \
+              -project "$PROJECT" \
+              -scheme "$SCHEME" \
+              -destination 'generic/platform=iOS Simulator' \
+              CODE_SIGNING_ALLOWED=NO \
+              build
+          elif [ -f "Package.swift" ]; then
+            echo "Found Package.swift — building Swift Package for iOS Simulator..."
+            SCHEME=$(swift package dump-package | python3 -c "import sys, json; print(json.load(sys.stdin)['name'])")
+            xcodebuild \
+              -scheme "$SCHEME" \
+              -destination 'generic/platform=iOS Simulator' \
+              CODE_SIGNING_ALLOWED=NO \
+              build
+          else
+            echo "ERROR: No .xcodeproj, project.yml, Project.swift, or Package.swift found!"
+            exit 1
+          fi
     artifacts:
       - $HOME/Library/Developer/Xcode/DerivedData/**/Build/Products/**/*.app
