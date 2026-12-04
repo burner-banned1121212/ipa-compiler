@@ -1,323 +1,317 @@
 import SwiftUI
-import UIKit
 
 // MARK: - App Entry
 
 @main
-struct DiagnosticsApp: App {
+struct MaterialCalcApp: App {
     var body: some Scene {
         WindowGroup {
-            RootTabView()
+            CalculatorView()
         }
     }
 }
 
-// MARK: - Root Tab View (bottom bar)
+// MARK: - Material 3 Color Tokens (Expressive-style palette)
 
-struct RootTabView: View {
-    var body: some View {
-        TabView {
-            DeviceOverviewView()
-                .tabItem { Label("Device", systemImage: "iphone") }
+struct M3Palette {
+    var primary: Color
+    var onPrimary: Color
+    var primaryContainer: Color
+    var onPrimaryContainer: Color
+    var secondaryContainer: Color
+    var onSecondaryContainer: Color
+    var surface: Color
+    var onSurface: Color
+    var surfaceVariant: Color
 
-            StorageView()
-                .tabItem { Label("Storage", systemImage: "internaldrive") }
+    static let dynamicPurple = M3Palette(
+        primary: Color(hex: "D0BCFF"),
+        onPrimary: Color(hex: "381E72"),
+        primaryContainer: Color(hex: "4F378B"),
+        onPrimaryContainer: Color(hex: "EADDFF"),
+        secondaryContainer: Color(hex: "4A4458"),
+        onSecondaryContainer: Color(hex: "E8DEF8"),
+        surface: Color(hex: "141218"),
+        onSurface: Color(hex: "E6E0E9"),
+        surfaceVariant: Color(hex: "1D1B20")
+    )
+}
 
-            BatteryView()
-                .tabItem { Label("Battery", systemImage: "battery.100") }
-
-            AboutView()
-                .tabItem { Label("About", systemImage: "info.circle") }
-        }
+extension Color {
+    init(hex: String) {
+        var cleaned = hex.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "#", with: "")
+        var rgb: UInt64 = 0
+        Scanner(string: cleaned).scanHexInt64(&rgb)
+        let r = Double((rgb >> 16) & 0xFF) / 255
+        let g = Double((rgb >> 8) & 0xFF) / 255
+        let b = Double(rgb & 0xFF) / 255
+        self.init(red: r, green: g, blue: b)
     }
 }
 
-// MARK: - Device Overview
+// MARK: - Calculator Engine
 
-struct DeviceOverviewView: View {
-    @State private var uptime: TimeInterval = ProcessInfo.processInfo.systemUptime
-    @State private var memoryUsedMB: Double = 0
-    private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+enum CalcOp: String {
+    case add = "+", subtract = "−", multiply = "×", divide = "÷"
+}
 
-    var body: some View {
-        NavigationStack {
-            List {
-                Section("System") {
-                    InfoRow(label: "Device Name", value: UIDevice.current.name)
-                    InfoRow(label: "Model", value: UIDevice.current.model)
-                    InfoRow(label: "System", value: "\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)")
-                    InfoRow(label: "Identifier", value: deviceIdentifier())
-                }
+final class CalculatorEngine: ObservableObject {
+    @Published var displayValue: String = "0"
+    @Published var expressionPreview: String = ""
 
-                Section("Runtime") {
-                    InfoRow(label: "Uptime", value: formattedUptime(uptime))
-                    InfoRow(label: "Active Processors", value: "\(ProcessInfo.processInfo.activeProcessorCount)")
-                    InfoRow(label: "Physical Memory", value: formattedBytes(Int64(ProcessInfo.processInfo.physicalMemory)))
-                    InfoRow(label: "App Memory Use", value: String(format: "%.1f MB", memoryUsedMB))
-                }
+    private var currentValue: Double = 0
+    private var storedValue: Double = 0
+    private var pendingOp: CalcOp?
+    private var isTypingNumber = false
+    private var justEvaluated = false
 
-                Section("Thermal & Power") {
-                    InfoRow(label: "Thermal State", value: thermalStateLabel())
-                    InfoRow(label: "Low Power Mode", value: ProcessInfo.processInfo.isLowPowerModeEnabled ? "On" : "Off")
-                }
+    func input(digit: String) {
+        if justEvaluated {
+            displayValue = digit == "." ? "0." : digit
+            expressionPreview = ""
+            justEvaluated = false
+            isTypingNumber = true
+            return
+        }
+        if digit == "." {
+            if !isTypingNumber {
+                displayValue = "0."
+                isTypingNumber = true
+            } else if !displayValue.contains(".") {
+                displayValue += "."
             }
-            .navigationTitle("Device")
-            .onReceive(timer) { _ in
-                uptime = ProcessInfo.processInfo.systemUptime
-                memoryUsedMB = currentAppMemoryUsageMB()
-            }
-            .onAppear {
-                memoryUsedMB = currentAppMemoryUsageMB()
+            return
+        }
+        if !isTypingNumber || displayValue == "0" {
+            displayValue = digit
+            isTypingNumber = true
+        } else {
+            if displayValue.count < 12 {
+                displayValue += digit
             }
         }
     }
 
-    private func deviceIdentifier() -> String {
-        UIDevice.current.identifierForVendor?.uuidString ?? "Unavailable"
-    }
-
-    private func formattedUptime(_ interval: TimeInterval) -> String {
-        let formatter = DateComponentsFormatter()
-        formatter.allowedUnits = [.day, .hour, .minute, .second]
-        formatter.unitsStyle = .abbreviated
-        return formatter.string(from: interval) ?? "–"
-    }
-
-    private func thermalStateLabel() -> String {
-        switch ProcessInfo.processInfo.thermalState {
-        case .nominal: return "Nominal"
-        case .fair: return "Fair"
-        case .serious: return "Serious"
-        case .critical: return "Critical"
-        @unknown default: return "Unknown"
+    func input(op: CalcOp) {
+        if let pending = pendingOp, isTypingNumber {
+            evaluate(showResult: false)
+            pendingOp = pending == nil ? op : op
         }
+        storedValue = Double(displayValue) ?? currentValue
+        pendingOp = op
+        expressionPreview = "\(formatted(storedValue)) \(op.rawValue)"
+        isTypingNumber = false
+        justEvaluated = false
     }
 
-    private func currentAppMemoryUsageMB() -> Double {
-        var info = mach_task_basic_info()
-        var count = mach_msg_type_number_t(MemoryLayout<mach_task_basic_info>.size) / 4
-        let result: kern_return_t = withUnsafeMutablePointer(to: &info) {
-            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
-                task_info(mach_task_self_, task_flavor_t(MACH_TASK_BASIC_INFO), $0, &count)
-            }
+    func evaluate(showResult: Bool = true) {
+        guard let op = pendingOp else { return }
+        let rhs = Double(displayValue) ?? 0
+        var result: Double = 0
+        switch op {
+        case .add: result = storedValue + rhs
+        case .subtract: result = storedValue - rhs
+        case .multiply: result = storedValue * rhs
+        case .divide: result = rhs == 0 ? .nan : storedValue / rhs
         }
-        guard result == KERN_SUCCESS else { return 0 }
-        return Double(info.resident_size) / 1024.0 / 1024.0
+        if showResult {
+            expressionPreview = "\(formatted(storedValue)) \(op.rawValue) \(formatted(rhs)) ="
+            pendingOp = nil
+            justEvaluated = true
+        }
+        currentValue = result
+        displayValue = result.isNaN ? "Error" : formatted(result)
+    }
+
+    func toggleSign() {
+        guard let value = Double(displayValue), value != 0 else { return }
+        displayValue = formatted(-value)
+    }
+
+    func percent() {
+        guard let value = Double(displayValue) else { return }
+        displayValue = formatted(value / 100)
+    }
+
+    func clear() {
+        displayValue = "0"
+        expressionPreview = ""
+        currentValue = 0
+        storedValue = 0
+        pendingOp = nil
+        isTypingNumber = false
+        justEvaluated = false
+    }
+
+    private func formatted(_ value: Double) -> String {
+        if value.isNaN { return "Error" }
+        if value == value.rounded() && abs(value) < 1e12 {
+            return String(format: "%.0f", value)
+        }
+        var str = String(format: "%.8f", value)
+        while str.hasSuffix("0") { str.removeLast() }
+        if str.hasSuffix(".") { str.removeLast() }
+        return str
     }
 }
 
-// MARK: - Storage
+// MARK: - Button Model
 
-struct StorageView: View {
-    @State private var totalCapacity: Int64 = 0
-    @State private var availableCapacity: Int64 = 0
+enum CalcKey: Identifiable {
+    case digit(String)
+    case dot
+    case op(CalcOp)
+    case equals
+    case clear
+    case sign
+    case percent
 
-    private var usedCapacity: Int64 { max(totalCapacity - availableCapacity, 0) }
-    private var usedFraction: Double {
-        guard totalCapacity > 0 else { return 0 }
-        return Double(usedCapacity) / Double(totalCapacity)
+    var id: String {
+        switch self {
+        case .digit(let d): return d
+        case .dot: return "."
+        case .op(let o): return o.rawValue
+        case .equals: return "="
+        case .clear: return "C"
+        case .sign: return "±"
+        case .percent: return "%"
+        }
     }
 
+    var label: String { id }
+}
+
+// MARK: - Calculator View
+
+struct CalculatorView: View {
+    @StateObject private var engine = CalculatorEngine()
+    private let palette = M3Palette.dynamicPurple
+
+    private let rows: [[CalcKey]] = [
+        [.clear, .sign, .percent, .op(.divide)],
+        [.digit("7"), .digit("8"), .digit("9"), .op(.multiply)],
+        [.digit("4"), .digit("5"), .digit("6"), .op(.subtract)],
+        [.digit("1"), .digit("2"), .digit("3"), .op(.add)],
+        [.digit("0"), .dot, .equals]
+    ]
+
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack {
-                            Text("Used")
-                            Spacer()
-                            Text(formattedBytes(usedCapacity))
-                                .foregroundStyle(.secondary)
+        GeometryReader { geo in
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
+
+                // Display
+                VStack(alignment: .trailing, spacing: 8) {
+                    Text(engine.expressionPreview)
+                        .font(.system(size: 20, weight: .medium, design: .rounded))
+                        .foregroundStyle(palette.onSurface.opacity(0.6))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+
+                    Text(engine.displayValue)
+                        .font(.system(size: 64, weight: .medium, design: .rounded))
+                        .foregroundStyle(palette.onSurface)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.4)
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.horizontal, 28)
+                .padding(.bottom, 24)
+
+                // Keypad
+                VStack(spacing: 12) {
+                    ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                        HStack(spacing: 12) {
+                            ForEach(row) { key in
+                                CalcButton(
+                                    key: key,
+                                    palette: palette,
+                                    wide: key.id == "0"
+                                ) {
+                                    handle(key)
+                                }
+                            }
                         }
-                        ProgressView(value: usedFraction)
-                            .tint(usedFraction > 0.9 ? .red : .accentColor)
-                        HStack {
-                            Text("Free")
-                            Spacer()
-                            Text(formattedBytes(availableCapacity))
-                                .foregroundStyle(.secondary)
-                        }
                     }
-                    .padding(.vertical, 4)
                 }
-
-                Section("Capacity") {
-                    InfoRow(label: "Total", value: formattedBytes(totalCapacity))
-                    InfoRow(label: "Used", value: formattedBytes(usedCapacity))
-                    InfoRow(label: "Available", value: formattedBytes(availableCapacity))
-                    InfoRow(label: "Used %", value: String(format: "%.1f%%", usedFraction * 100))
-                }
+                .padding(.horizontal, 12)
+                .padding(.bottom, max(geo.safeAreaInsets.bottom, 16))
             }
-            .navigationTitle("Storage")
-            .onAppear(perform: refresh)
-            .refreshable { refresh() }
         }
+        .background(palette.surface.ignoresSafeArea())
     }
 
-    private func refresh() {
-        let fileURL = URL(fileURLWithPath: NSHomeDirectory())
-        do {
-            let values = try fileURL.resourceValues(forKeys: [
-                .volumeTotalCapacityKey,
-                .volumeAvailableCapacityForImportantUsageKey
-            ])
-            totalCapacity = Int64(values.volumeTotalCapacity ?? 0)
-            availableCapacity = values.volumeAvailableCapacityForImportantUsage ?? 0
-        } catch {
-            totalCapacity = 0
-            availableCapacity = 0
+    private func handle(_ key: CalcKey) {
+        let generator = UIImpactFeedbackGenerator(style: .light)
+        generator.impactOccurred()
+
+        switch key {
+        case .digit(let d): engine.input(digit: d)
+        case .dot: engine.input(digit: ".")
+        case .op(let o): engine.input(op: o)
+        case .equals: engine.evaluate()
+        case .clear: engine.clear()
+        case .sign: engine.toggleSign()
+        case .percent: engine.percent()
         }
     }
 }
 
-// MARK: - Battery
+// MARK: - Calc Button (M3 pill-shaped expressive key)
 
-struct BatteryView: View {
-    @State private var batteryLevel: Float = -1
-    @State private var batteryState: UIDevice.BatteryState = .unknown
-    private let timer = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
+struct CalcButton: View {
+    let key: CalcKey
+    let palette: M3Palette
+    var wide: Bool = false
+    let action: () -> Void
 
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    VStack(spacing: 10) {
-                        Image(systemName: batteryIcon())
-                            .font(.system(size: 48))
-                            .foregroundStyle(batteryColor())
-                        Text(batteryLevel >= 0 ? "\(Int(batteryLevel * 100))%" : "Unavailable")
-                            .font(.title.bold())
-                        Text(batteryStateLabel())
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                }
+    @State private var pressed = false
 
-                Section("Details") {
-                    InfoRow(label: "Level", value: batteryLevel >= 0 ? "\(Int(batteryLevel * 100))%" : "N/A")
-                    InfoRow(label: "State", value: batteryStateLabel())
-                    InfoRow(label: "Low Power Mode", value: ProcessInfo.processInfo.isLowPowerModeEnabled ? "Enabled" : "Disabled")
-                }
+    private var isOperator: Bool {
+        if case .op = key { return true }
+        if case .equals = key { return true }
+        return false
+    }
 
-                Section {
-                    Text("Battery health and cycle count are not exposed by public iOS APIs, so they can't be shown here.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .navigationTitle("Battery")
-            .onAppear(perform: startMonitoring)
-            .onReceive(timer) { _ in refresh() }
+    private var isFunction: Bool {
+        switch key {
+        case .clear, .sign, .percent: return true
+        default: return false
         }
     }
 
-    private func startMonitoring() {
-        UIDevice.current.isBatteryMonitoringEnabled = true
-        refresh()
+    private var background: Color {
+        if isOperator { return palette.primary }
+        if isFunction { return palette.secondaryContainer }
+        return palette.surfaceVariant
     }
 
-    private func refresh() {
-        batteryLevel = UIDevice.current.batteryLevel
-        batteryState = UIDevice.current.batteryState
-    }
-
-    private func batteryStateLabel() -> String {
-        switch batteryState {
-        case .charging: return "Charging"
-        case .full: return "Full"
-        case .unplugged: return "Unplugged"
-        case .unknown: return "Unknown"
-        @unknown default: return "Unknown"
-        }
-    }
-
-    private func batteryIcon() -> String {
-        if batteryState == .charging { return "battery.100.bolt" }
-        guard batteryLevel >= 0 else { return "battery.0" }
-        switch batteryLevel {
-        case ..<0.25: return "battery.25"
-        case ..<0.5: return "battery.50"
-        case ..<0.75: return "battery.75"
-        default: return "battery.100"
-        }
-    }
-
-    private func batteryColor() -> Color {
-        if batteryState == .charging { return .green }
-        guard batteryLevel >= 0 else { return .secondary }
-        return batteryLevel < 0.2 ? .red : .primary
-    }
-}
-
-// MARK: - About
-
-struct AboutView: View {
-    private var appVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
-    }
-    private var buildNumber: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
+    private var foreground: Color {
+        if isOperator { return palette.onPrimary }
+        if isFunction { return palette.onSecondaryContainer }
+        return palette.onSurface
     }
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    VStack(spacing: 8) {
-                        Image(systemName: "waveform.path.ecg")
-                            .font(.system(size: 44))
-                            .foregroundStyle(.tint)
-                        Text("Diagnostics")
-                            .font(.title2.bold())
-                        Text("Version \(appVersion) (\(buildNumber))")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                }
-
-                Section("About") {
-                    Text("Diagnostics reads publicly available system information — device details, storage capacity, and battery status — directly from standard iOS APIs. No data leaves your device.")
-                        .font(.subheadline)
-                }
-
-                Section("Permissions & Privacy") {
-                    InfoRow(label: "Network Access", value: "None")
-                    InfoRow(label: "Data Collected", value: "None")
-                }
-
-                Section {
-                    InfoRow(label: "Built with", value: "SwiftUI")
-                    InfoRow(label: "Minimum iOS", value: "16.0")
-                }
-            }
-            .navigationTitle("About")
+        Button(action: action) {
+            Text(key.label)
+                .font(.system(size: 28, weight: .medium, design: .rounded))
+                .foregroundStyle(foreground)
+                .frame(maxWidth: .infinity)
+                .frame(height: 76)
+                .frame(width: wide ? nil : nil)
         }
+        .frame(maxWidth: wide ? .infinity : nil)
+        .background(
+            RoundedRectangle(cornerRadius: pressed ? 24 : 38, style: .continuous)
+                .fill(background)
+                .animation(.spring(response: 0.3, dampingFraction: 0.6), value: pressed)
+        )
+        .scaleEffect(pressed ? 0.94 : 1.0)
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in pressed = true }
+                .onEnded { _ in pressed = false }
+        )
     }
-}
-
-// MARK: - Shared Components & Helpers
-
-struct InfoRow: View {
-    let label: String
-    let value: String
-
-    var body: some View {
-        HStack {
-            Text(label)
-            Spacer()
-            Text(value)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.trailing)
-        }
-    }
-}
-
-func formattedBytes(_ bytes: Int64) -> String {
-    let formatter = ByteCountFormatter()
-    formatter.countStyle = .file
-    return formatter.string(fromByteCount: bytes)
 }
