@@ -1,19 +1,42 @@
 import SwiftUI
+import CoreLocation
 
 // MARK: - App Entry
 
 @main
-struct MaterialCalcApp: App {
+struct M3CompassApp: App {
+    @AppStorage("compass.theme") private var themeRaw: String = AppTheme.system.rawValue
+
     var body: some Scene {
         WindowGroup {
-            CalculatorView()
+            RootView()
+                .preferredColorScheme(AppTheme(rawValue: themeRaw)?.colorScheme)
         }
     }
 }
 
-// MARK: - Material 3 Color Tokens (Expressive-style palette)
+enum AppTheme: String, CaseIterable, Identifiable {
+    case system, light, dark
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .system: return "System"
+        case .light: return "Light"
+        case .dark: return "Dark"
+        }
+    }
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+}
 
-struct M3Palette {
+// MARK: - Material 3 Palette + Theme Presets
+
+struct M3Palette: Equatable {
     var primary: Color
     var onPrimary: Color
     var primaryContainer: Color
@@ -23,18 +46,87 @@ struct M3Palette {
     var surface: Color
     var onSurface: Color
     var surfaceVariant: Color
+    var error: Color
+}
 
-    static let dynamicPurple = M3Palette(
-        primary: Color(hex: "D0BCFF"),
-        onPrimary: Color(hex: "381E72"),
-        primaryContainer: Color(hex: "4F378B"),
-        onPrimaryContainer: Color(hex: "EADDFF"),
-        secondaryContainer: Color(hex: "4A4458"),
-        onSecondaryContainer: Color(hex: "E8DEF8"),
-        surface: Color(hex: "141218"),
-        onSurface: Color(hex: "E6E0E9"),
-        surfaceVariant: Color(hex: "1D1B20")
-    )
+enum PaletteOption: String, CaseIterable, Identifiable {
+    case teal, purple, amber, rose, forest
+
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .teal: return "Teal"
+        case .purple: return "Purple"
+        case .amber: return "Amber"
+        case .rose: return "Rose"
+        case .forest: return "Forest"
+        }
+    }
+
+    func palette(dark: Bool) -> M3Palette {
+        switch (self, dark) {
+        case (.teal, true):
+            return M3Palette(primary: Color(hex: "4FD8EB"), onPrimary: Color(hex: "00363D"),
+                              primaryContainer: Color(hex: "004F58"), onPrimaryContainer: Color(hex: "97F0FF"),
+                              secondaryContainer: Color(hex: "334B4F"), onSecondaryContainer: Color(hex: "CCE8EB"),
+                              surface: Color(hex: "0F1416"), onSurface: Color(hex: "DFE4E3"),
+                              surfaceVariant: Color(hex: "1A2023"), error: Color(hex: "FFB4AB"))
+        case (.teal, false):
+            return M3Palette(primary: Color(hex: "006874"), onPrimary: Color(hex: "FFFFFF"),
+                              primaryContainer: Color(hex: "97F0FF"), onPrimaryContainer: Color(hex: "001F24"),
+                              secondaryContainer: Color(hex: "CCE8EB"), onSecondaryContainer: Color(hex: "051F23"),
+                              surface: Color(hex: "FAFDFC"), onSurface: Color(hex: "191C1C"),
+                              surfaceVariant: Color(hex: "DBE4E6"), error: Color(hex: "BA1A1A"))
+        case (.purple, true):
+            return M3Palette(primary: Color(hex: "D0BCFF"), onPrimary: Color(hex: "381E72"),
+                              primaryContainer: Color(hex: "4F378B"), onPrimaryContainer: Color(hex: "EADDFF"),
+                              secondaryContainer: Color(hex: "4A4458"), onSecondaryContainer: Color(hex: "E8DEF8"),
+                              surface: Color(hex: "141218"), onSurface: Color(hex: "E6E0E9"),
+                              surfaceVariant: Color(hex: "1D1B20"), error: Color(hex: "FFB4AB"))
+        case (.purple, false):
+            return M3Palette(primary: Color(hex: "6750A4"), onPrimary: Color(hex: "FFFFFF"),
+                              primaryContainer: Color(hex: "EADDFF"), onPrimaryContainer: Color(hex: "21005D"),
+                              secondaryContainer: Color(hex: "E8DEF8"), onSecondaryContainer: Color(hex: "1D192B"),
+                              surface: Color(hex: "FFFBFE"), onSurface: Color(hex: "1C1B1F"),
+                              surfaceVariant: Color(hex: "E7E0EC"), error: Color(hex: "B3261E"))
+        case (.amber, true):
+            return M3Palette(primary: Color(hex: "FFB951"), onPrimary: Color(hex: "452B00"),
+                              primaryContainer: Color(hex: "633F00"), onPrimaryContainer: Color(hex: "FFDDB3"),
+                              secondaryContainer: Color(hex: "514530"), onSecondaryContainer: Color(hex: "EFE0CB"),
+                              surface: Color(hex: "18120A"), onSurface: Color(hex: "ECE1D8"),
+                              surfaceVariant: Color(hex: "2A2219"), error: Color(hex: "FFB4AB"))
+        case (.amber, false):
+            return M3Palette(primary: Color(hex: "8B5000"), onPrimary: Color(hex: "FFFFFF"),
+                              primaryContainer: Color(hex: "FFDDB3"), onPrimaryContainer: Color(hex: "2B1700"),
+                              secondaryContainer: Color(hex: "F4E1C7"), onSecondaryContainer: Color(hex: "251A05"),
+                              surface: Color(hex: "FFFBFF"), onSurface: Color(hex: "1E1B16"),
+                              surfaceVariant: Color(hex: "EFE0CF"), error: Color(hex: "BA1A1A"))
+        case (.rose, true):
+            return M3Palette(primary: Color(hex: "FFB1C1"), onPrimary: Color(hex: "650027"),
+                              primaryContainer: Color(hex: "8E0038"), onPrimaryContainer: Color(hex: "FFD9DF"),
+                              secondaryContainer: Color(hex: "5D3F42"), onSecondaryContainer: Color(hex: "FFD9DF"),
+                              surface: Color(hex: "191113"), onSurface: Color(hex: "F0DEE0"),
+                              surfaceVariant: Color(hex: "29181B"), error: Color(hex: "FFB4AB"))
+        case (.rose, false):
+            return M3Palette(primary: Color(hex: "B81B53"), onPrimary: Color(hex: "FFFFFF"),
+                              primaryContainer: Color(hex: "FFD9DF"), onPrimaryContainer: Color(hex: "3F0019"),
+                              secondaryContainer: Color(hex: "FFD9DF"), onSecondaryContainer: Color(hex: "3F0019"),
+                              surface: Color(hex: "FFF8F7"), onSurface: Color(hex: "22191A"),
+                              surfaceVariant: Color(hex: "F3DDE0"), error: Color(hex: "BA1A1A"))
+        case (.forest, true):
+            return M3Palette(primary: Color(hex: "A1D592"), onPrimary: Color(hex: "0B3909"),
+                              primaryContainer: Color(hex: "235220"), onPrimaryContainer: Color(hex: "BCF1AC"),
+                              secondaryContainer: Color(hex: "414941"), onSecondaryContainer: Color(hex: "CDE8C3"),
+                              surface: Color(hex: "10140F"), onSurface: Color(hex: "E0E4DA"),
+                              surfaceVariant: Color(hex: "1C2118"), error: Color(hex: "FFB4AB"))
+        case (.forest, false):
+            return M3Palette(primary: Color(hex: "3B6939"), onPrimary: Color(hex: "FFFFFF"),
+                              primaryContainer: Color(hex: "BCF1AC"), onPrimaryContainer: Color(hex: "002201"),
+                              secondaryContainer: Color(hex: "D9E8CF"), onSecondaryContainer: Color(hex: "131F0F"),
+                              surface: Color(hex: "FBFDF6"), onSurface: Color(hex: "1A1C18"),
+                              surfaceVariant: Color(hex: "DEE5D8"), error: Color(hex: "BA1A1A"))
+        }
+    }
 }
 
 extension Color {
@@ -49,269 +141,467 @@ extension Color {
     }
 }
 
-// MARK: - Calculator Engine
+// MARK: - Theme Store
 
-enum CalcOp: String {
-    case add = "+", subtract = "−", multiply = "×", divide = "÷"
-}
+final class ThemeStore: ObservableObject {
+    @AppStorage("compass.palette") var paletteOptionRaw: String = PaletteOption.teal.rawValue
+    @Published var colorScheme: ColorScheme = .dark
 
-final class CalculatorEngine: ObservableObject {
-    @Published var displayValue: String = "0"
-    @Published var expressionPreview: String = ""
-
-    private var currentValue: Double = 0
-    private var storedValue: Double = 0
-    private var pendingOp: CalcOp?
-    private var isTypingNumber = false
-    private var justEvaluated = false
-
-    func input(digit: String) {
-        if justEvaluated {
-            displayValue = digit == "." ? "0." : digit
-            expressionPreview = ""
-            justEvaluated = false
-            isTypingNumber = true
-            return
-        }
-        if digit == "." {
-            if !isTypingNumber {
-                displayValue = "0."
-                isTypingNumber = true
-            } else if !displayValue.contains(".") {
-                displayValue += "."
-            }
-            return
-        }
-        if !isTypingNumber || displayValue == "0" {
-            displayValue = digit
-            isTypingNumber = true
-        } else {
-            if displayValue.count < 12 {
-                displayValue += digit
-            }
-        }
+    var paletteOption: PaletteOption {
+        get { PaletteOption(rawValue: paletteOptionRaw) ?? .teal }
+        set { paletteOptionRaw = newValue.rawValue }
     }
 
-    func input(op: CalcOp) {
-        if let pending = pendingOp, isTypingNumber {
-            evaluate(showResult: false)
-            pendingOp = pending == nil ? op : op
-        }
-        storedValue = Double(displayValue) ?? currentValue
-        pendingOp = op
-        expressionPreview = "\(formatted(storedValue)) \(op.rawValue)"
-        isTypingNumber = false
-        justEvaluated = false
-    }
-
-    func evaluate(showResult: Bool = true) {
-        guard let op = pendingOp else { return }
-        let rhs = Double(displayValue) ?? 0
-        var result: Double = 0
-        switch op {
-        case .add: result = storedValue + rhs
-        case .subtract: result = storedValue - rhs
-        case .multiply: result = storedValue * rhs
-        case .divide: result = rhs == 0 ? .nan : storedValue / rhs
-        }
-        if showResult {
-            expressionPreview = "\(formatted(storedValue)) \(op.rawValue) \(formatted(rhs)) ="
-            pendingOp = nil
-            justEvaluated = true
-        }
-        currentValue = result
-        displayValue = result.isNaN ? "Error" : formatted(result)
-    }
-
-    func toggleSign() {
-        guard let value = Double(displayValue), value != 0 else { return }
-        displayValue = formatted(-value)
-    }
-
-    func percent() {
-        guard let value = Double(displayValue) else { return }
-        displayValue = formatted(value / 100)
-    }
-
-    func clear() {
-        displayValue = "0"
-        expressionPreview = ""
-        currentValue = 0
-        storedValue = 0
-        pendingOp = nil
-        isTypingNumber = false
-        justEvaluated = false
-    }
-
-    private func formatted(_ value: Double) -> String {
-        if value.isNaN { return "Error" }
-        if value == value.rounded() && abs(value) < 1e12 {
-            return String(format: "%.0f", value)
-        }
-        var str = String(format: "%.8f", value)
-        while str.hasSuffix("0") { str.removeLast() }
-        if str.hasSuffix(".") { str.removeLast() }
-        return str
+    func palette(for scheme: ColorScheme?) -> M3Palette {
+        let dark = (scheme ?? colorScheme) == .dark
+        return paletteOption.palette(dark: dark)
     }
 }
 
-// MARK: - Button Model
+// MARK: - Heading Manager
 
-enum CalcKey: Identifiable {
-    case digit(String)
-    case dot
-    case op(CalcOp)
-    case equals
-    case clear
-    case sign
-    case percent
+final class HeadingManager: NSObject, ObservableObject, CLLocationManagerDelegate {
+    @Published var heading: Double = 0
+    @Published var headingAccuracy: Double = -1
+    @Published var coordinate: CLLocationCoordinate2D?
+    @Published var altitude: Double = 0
+    @Published var authorizationStatus: CLAuthorizationStatus = .notDetermined
 
-    var id: String {
+    private let manager = CLLocationManager()
+    private var lastSnapFeedback: Date = .distantPast
+
+    override init() {
+        super.init()
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.headingFilter = 1
+    }
+
+    func requestPermission() {
+        manager.requestWhenInUseAuthorization()
+    }
+
+    func start() {
+        manager.startUpdatingHeading()
+        manager.startUpdatingLocation()
+    }
+
+    func stop() {
+        manager.stopUpdatingHeading()
+        manager.stopUpdatingLocation()
+    }
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        authorizationStatus = manager.authorizationStatus
+        if manager.authorizationStatus == .authorizedWhenInUse || manager.authorizationStatus == .authorizedAlways {
+            start()
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
+        let value = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
+        let previous = heading
+        heading = value
+        headingAccuracy = newHeading.headingAccuracy
+
+        // Haptic "snap" when crossing near-exact North
+        let distanceToNorth = min(value, 360 - value)
+        let wasNear = min(previous, 360 - previous) < 2
+        if distanceToNorth < 2 && !wasNear && Date().timeIntervalSince(lastSnapFeedback) > 1 {
+            UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
+            lastSnapFeedback = Date()
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let loc = locations.last else { return }
+        coordinate = loc.coordinate
+        altitude = loc.altitude
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        // Silently ignore transient failures; UI shows "—" until a fix arrives.
+    }
+}
+
+// MARK: - Root (tab routing)
+
+enum RootTab: String, CaseIterable {
+    case compass = "Compass"
+    case coordinates = "Coordinates"
+    case settings = "Settings"
+    case about = "About"
+
+    var icon: String {
         switch self {
-        case .digit(let d): return d
-        case .dot: return "."
-        case .op(let o): return o.rawValue
-        case .equals: return "="
-        case .clear: return "C"
-        case .sign: return "±"
-        case .percent: return "%"
+        case .compass: return "location.north.circle"
+        case .coordinates: return "mappin.and.ellipse"
+        case .settings: return "gearshape"
+        case .about: return "info.circle"
         }
     }
-
-    var label: String { id }
 }
 
-// MARK: - Calculator View
+struct RootView: View {
+    @StateObject private var themeStore = ThemeStore()
+    @StateObject private var headingManager = HeadingManager()
+    @State private var tab: RootTab = .compass
+    @Environment(\.colorScheme) private var systemScheme
 
-struct CalculatorView: View {
-    @StateObject private var engine = CalculatorEngine()
-    private let palette = M3Palette.dynamicPurple
-
-    private let rows: [[CalcKey]] = [
-        [.clear, .sign, .percent, .op(.divide)],
-        [.digit("7"), .digit("8"), .digit("9"), .op(.multiply)],
-        [.digit("4"), .digit("5"), .digit("6"), .op(.subtract)],
-        [.digit("1"), .digit("2"), .digit("3"), .op(.add)],
-        [.digit("0"), .dot, .equals]
-    ]
+    private var palette: M3Palette {
+        themeStore.palette(for: systemScheme)
+    }
 
     var body: some View {
-        GeometryReader { geo in
-            VStack(spacing: 0) {
-                Spacer(minLength: 0)
+        ZStack(alignment: .bottom) {
+            palette.surface.ignoresSafeArea()
 
-                // Display
-                VStack(alignment: .trailing, spacing: 8) {
-                    Text(engine.expressionPreview)
-                        .font(.system(size: 20, weight: .medium, design: .rounded))
-                        .foregroundStyle(palette.onSurface.opacity(0.6))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-
-                    Text(engine.displayValue)
-                        .font(.system(size: 64, weight: .medium, design: .rounded))
-                        .foregroundStyle(palette.onSurface)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.4)
+            Group {
+                switch tab {
+                case .compass: CompassView(palette: palette, manager: headingManager)
+                case .coordinates: CoordinatesView(palette: palette, manager: headingManager)
+                case .settings: SettingsView(themeStore: themeStore, palette: palette)
+                case .about: AboutView(palette: palette)
                 }
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.horizontal, 28)
-                .padding(.bottom, 24)
+            }
+            .padding(.bottom, 78)
 
-                // Keypad
-                VStack(spacing: 12) {
-                    ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                        HStack(spacing: 12) {
-                            ForEach(row) { key in
-                                CalcButton(
-                                    key: key,
-                                    palette: palette,
-                                    wide: key.id == "0"
-                                ) {
-                                    handle(key)
-                                }
+            BottomBar(tab: $tab, palette: palette)
+                .padding(.bottom, 10)
+        }
+        .onAppear {
+            headingManager.requestPermission()
+        }
+    }
+}
+
+// MARK: - Bottom Bar (M3-pill, tonal)
+
+struct BottomBar: View {
+    @Binding var tab: RootTab
+    let palette: M3Palette
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(RootTab.allCases, id: \.self) { item in
+                Button {
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
+                        tab = item
+                    }
+                } label: {
+                    VStack(spacing: 3) {
+                        Image(systemName: item.icon)
+                            .font(.system(size: 20, weight: .medium))
+                        Text(item.rawValue)
+                            .font(.system(size: 10, weight: .semibold))
+                    }
+                    .foregroundStyle(tab == item ? palette.onPrimaryContainer : palette.onSurface.opacity(0.6))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .fill(tab == item ? palette.primaryContainer : Color.clear)
+                    )
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(6)
+        .background(
+            RoundedRectangle(cornerRadius: 30, style: .continuous)
+                .fill(palette.surfaceVariant)
+                .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
+        )
+        .padding(.horizontal, 16)
+    }
+}
+
+// MARK: - Compass View
+
+struct CompassView: View {
+    let palette: M3Palette
+    @ObservedObject var manager: HeadingManager
+
+    var body: some View {
+        VStack(spacing: 28) {
+            Spacer(minLength: 20)
+
+            Text(cardinalLabel(manager.heading))
+                .font(.system(size: 22, weight: .semibold, design: .rounded))
+                .foregroundStyle(palette.onSurface.opacity(0.7))
+
+            Text("\(Int(manager.heading))°")
+                .font(.system(size: 56, weight: .bold, design: .rounded))
+                .foregroundStyle(palette.onSurface)
+
+            ZStack {
+                Circle()
+                    .fill(palette.surfaceVariant)
+                    .frame(width: 280, height: 280)
+
+                Circle()
+                    .stroke(palette.primary.opacity(0.3), lineWidth: 2)
+                    .frame(width: 280, height: 280)
+
+                // Tick marks
+                ForEach(0..<72) { i in
+                    Rectangle()
+                        .fill(i % 18 == 0 ? palette.primary : palette.onSurface.opacity(0.25))
+                        .frame(width: i % 18 == 0 ? 3 : 1.5, height: i % 18 == 0 ? 16 : 8)
+                        .offset(y: -128)
+                        .rotationEffect(.degrees(Double(i) * 5))
+                }
+
+                // Cardinal letters
+                ForEach(CardinalPoint.allCases, id: \.self) { point in
+                    Text(point.label)
+                        .font(.system(size: point == .north ? 20 : 16, weight: .bold, design: .rounded))
+                        .foregroundStyle(point == .north ? palette.primary : palette.onSurface.opacity(0.7))
+                        .offset(y: -100)
+                        .rotationEffect(.degrees(point.degrees))
+                }
+                .rotationEffect(.degrees(-manager.heading))
+
+                // Needle
+                CompassNeedle(palette: palette)
+                    .frame(width: 180, height: 180)
+                    .rotationEffect(.degrees(-manager.heading))
+                    .animation(.easeOut(duration: 0.15), value: manager.heading)
+
+                Circle()
+                    .fill(palette.primary)
+                    .frame(width: 14, height: 14)
+            }
+            .padding(.vertical, 10)
+
+            if manager.headingAccuracy < 0 {
+                Label("Move your phone in a figure-8 to calibrate", systemImage: "arrow.triangle.2.circlepath")
+                    .font(.footnote)
+                    .foregroundStyle(palette.error)
+            } else {
+                Label("Accuracy ±\(Int(manager.headingAccuracy))°", systemImage: "checkmark.circle")
+                    .font(.footnote)
+                    .foregroundStyle(palette.onSurface.opacity(0.5))
+            }
+
+            Spacer()
+        }
+        .padding(.top, 20)
+    }
+
+    private func cardinalLabel(_ heading: Double) -> String {
+        let directions = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
+                           "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]
+        let index = Int((heading + 11.25).truncatingRemainder(dividingBy: 360) / 22.5)
+        return directions[index]
+    }
+}
+
+enum CardinalPoint: CaseIterable {
+    case north, east, south, west
+    var label: String {
+        switch self {
+        case .north: return "N"
+        case .east: return "E"
+        case .south: return "S"
+        case .west: return "W"
+        }
+    }
+    var degrees: Double {
+        switch self {
+        case .north: return 0
+        case .east: return 90
+        case .south: return 180
+        case .west: return 270
+        }
+    }
+}
+
+struct CompassNeedle: View {
+    let palette: M3Palette
+
+    var body: some View {
+        ZStack {
+            NeedleHalf()
+                .fill(palette.primary)
+            NeedleHalf()
+                .fill(palette.onSurface.opacity(0.3))
+                .rotationEffect(.degrees(180))
+        }
+    }
+}
+
+struct NeedleHalf: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        path.move(to: center)
+        path.addLine(to: CGPoint(x: rect.midX - 10, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.midX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.midX + 10, y: rect.midY))
+        path.closeSubpath()
+        return path
+    }
+}
+
+// MARK: - Coordinates View
+
+struct CoordinatesView: View {
+    let palette: M3Palette
+    @ObservedObject var manager: HeadingManager
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                InfoCard(palette: palette, title: "Latitude",
+                         value: manager.coordinate.map { String(format: "%.5f°", $0.latitude) } ?? "—")
+                InfoCard(palette: palette, title: "Longitude",
+                         value: manager.coordinate.map { String(format: "%.5f°", $0.longitude) } ?? "—")
+                InfoCard(palette: palette, title: "Altitude",
+                         value: String(format: "%.1f m", manager.altitude))
+                InfoCard(palette: palette, title: "Heading Accuracy",
+                         value: manager.headingAccuracy >= 0 ? "±\(Int(manager.headingAccuracy))°" : "Calibrating")
+            }
+            .padding()
+            .padding(.top, 8)
+        }
+    }
+}
+
+struct InfoCard: View {
+    let palette: M3Palette
+    let title: String
+    let value: String
+
+    var body: some View {
+        HStack {
+            Text(title)
+                .font(.system(size: 16, weight: .medium, design: .rounded))
+                .foregroundStyle(palette.onSurface.opacity(0.7))
+            Spacer()
+            Text(value)
+                .font(.system(size: 18, weight: .semibold, design: .rounded))
+                .foregroundStyle(palette.onSurface)
+        }
+        .padding(18)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(palette.surfaceVariant)
+        )
+    }
+}
+
+// MARK: - Settings View (Theme Picker)
+
+struct SettingsView: View {
+    @ObservedObject var themeStore: ThemeStore
+    let palette: M3Palette
+    @AppStorage("compass.theme") private var themeRaw: String = AppTheme.system.rawValue
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text("Appearance")
+                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .foregroundStyle(palette.onSurface)
+                    .padding(.top, 8)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Mode")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(palette.onSurface.opacity(0.6))
+
+                    HStack(spacing: 8) {
+                        ForEach(AppTheme.allCases) { theme in
+                            Button {
+                                themeRaw = theme.rawValue
+                            } label: {
+                                Text(theme.label)
+                                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                                    .foregroundStyle(themeRaw == theme.rawValue ? palette.onPrimary : palette.onSurface)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 12)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                            .fill(themeRaw == theme.rawValue ? palette.primary : palette.surfaceVariant)
+                                    )
                             }
+                            .buttonStyle(.plain)
                         }
                     }
                 }
-                .padding(.horizontal, 12)
-                .padding(.bottom, max(geo.safeAreaInsets.bottom, 16))
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Color Theme")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(palette.onSurface.opacity(0.6))
+
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 90), spacing: 12)], spacing: 12) {
+                        ForEach(PaletteOption.allCases) { option in
+                            let optionPalette = option.palette(dark: true)
+                            Button {
+                                themeStore.paletteOptionRaw = option.rawValue
+                            } label: {
+                                VStack(spacing: 8) {
+                                    Circle()
+                                        .fill(optionPalette.primary)
+                                        .frame(width: 36, height: 36)
+                                        .overlay(
+                                            Circle()
+                                                .stroke(palette.onSurface, lineWidth: themeStore.paletteOptionRaw == option.rawValue ? 2 : 0)
+                                                .padding(-4)
+                                        )
+                                    Text(option.label)
+                                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                                        .foregroundStyle(palette.onSurface)
+                                }
+                                .padding(.vertical, 10)
+                                .frame(maxWidth: .infinity)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                        .fill(palette.surfaceVariant)
+                                )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
             }
-        }
-        .background(palette.surface.ignoresSafeArea())
-    }
-
-    private func handle(_ key: CalcKey) {
-        let generator = UIImpactFeedbackGenerator(style: .light)
-        generator.impactOccurred()
-
-        switch key {
-        case .digit(let d): engine.input(digit: d)
-        case .dot: engine.input(digit: ".")
-        case .op(let o): engine.input(op: o)
-        case .equals: engine.evaluate()
-        case .clear: engine.clear()
-        case .sign: engine.toggleSign()
-        case .percent: engine.percent()
+            .padding()
         }
     }
 }
 
-// MARK: - Calc Button (M3 pill-shaped expressive key)
+// MARK: - About View
 
-struct CalcButton: View {
-    let key: CalcKey
+struct AboutView: View {
     let palette: M3Palette
-    var wide: Bool = false
-    let action: () -> Void
 
-    @State private var pressed = false
-
-    private var isOperator: Bool {
-        if case .op = key { return true }
-        if case .equals = key { return true }
-        return false
-    }
-
-    private var isFunction: Bool {
-        switch key {
-        case .clear, .sign, .percent: return true
-        default: return false
-        }
-    }
-
-    private var background: Color {
-        if isOperator { return palette.primary }
-        if isFunction { return palette.secondaryContainer }
-        return palette.surfaceVariant
-    }
-
-    private var foreground: Color {
-        if isOperator { return palette.onPrimary }
-        if isFunction { return palette.onSecondaryContainer }
-        return palette.onSurface
+    private var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
     }
 
     var body: some View {
-        Button(action: action) {
-            Text(key.label)
-                .font(.system(size: 28, weight: .medium, design: .rounded))
-                .foregroundStyle(foreground)
-                .frame(maxWidth: .infinity)
-                .frame(height: 76)
-                .frame(width: wide ? nil : nil)
+        ScrollView {
+            VStack(spacing: 16) {
+                Image(systemName: "location.north.circle.fill")
+                    .font(.system(size: 52))
+                    .foregroundStyle(palette.primary)
+                    .padding(.top, 24)
+
+                Text("M3 Compass")
+                    .font(.system(size: 24, weight: .bold, design: .rounded))
+                    .foregroundStyle(palette.onSurface)
+
+                Text("Version \(appVersion)")
+                    .font(.footnote)
+                    .foregroundStyle(palette.onSurface.opacity(0.6))
+
+                InfoCard(palette: palette, title: "Uses", value: "Core Location")
+                InfoCard(palette: palette, title: "Data Leaves Device", value: "No")
+                InfoCard(palette: palette, title: "Built With", value: "SwiftUI")
+            }
+            .padding()
         }
-        .frame(maxWidth: wide ? .infinity : nil)
-        .background(
-            RoundedRectangle(cornerRadius: pressed ? 24 : 38, style: .continuous)
-                .fill(background)
-                .animation(.spring(response: 0.3, dampingFraction: 0.6), value: pressed)
-        )
-        .scaleEffect(pressed ? 0.94 : 1.0)
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { _ in pressed = true }
-                .onEnded { _ in pressed = false }
-        )
     }
 }
