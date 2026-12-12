@@ -14,7 +14,6 @@ struct GestaltPalApp: App {
     }
 }
 
-// MARK: - Custom Themes
 struct CoolTheme {
     let id: String
     let name: String
@@ -97,7 +96,6 @@ final class AppThemeManager: ObservableObject {
     }
 }
 
-// MARK: - Data Models
 enum TweakCategory: String, CaseIterable {
     case hardware = "Hardware Spoof"
     case features = "System Features"
@@ -143,7 +141,6 @@ struct PlistBackupSnapshot: Identifiable, Codable {
     let fileName: String
 }
 
-// MARK: - Main Dashboard View
 struct MainDashboardView: View {
     @EnvironmentObject var themeManager: AppThemeManager
     
@@ -296,13 +293,12 @@ struct MainDashboardView: View {
                 showStatus("Export failed: \(err.localizedDescription)", error: true)
             }
         }
-.alert("Apply Complete — Reboot Device", isPresented: $showRebootPrompt) {
+        .alert("Apply Complete — Reboot Device", isPresented: $showRebootPrompt) {
 Button("Got It", role: .cancel) {}
 } message: {
 Text("Patched MobileGestalt cache written. Restart your device manually (Volume Up, Volume Down, then hold Side Button) for changes to take effect.")
 }
 }
-// MARK: - Header Bar
 private var headerBar: some View {
 HStack(spacing: 14) {
 ZStack {
@@ -361,7 +357,6 @@ Image(systemName: "doc.badge.gearshape.fill")
 .padding(.horizontal)
 .padding(.top, 8)
 }
-// MARK: - Custom Tab Switcher
 private var customTabSwitcher: some View {
 HStack(spacing: 8) {
 tabPill(title: "Tweaks ((activePatchCount))", icon: "slider.horizontal.3", index: 0)
@@ -396,7 +391,6 @@ Text(title)
 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 }
 }
-// MARK: - Tab 1: Curated Spoofs
 private var spoofTabView: some View {
 ScrollView {
 VStack(spacing: 16) {
@@ -471,7 +465,6 @@ RoundedRectangle(cornerRadius: 18, style: .continuous)
 .stroke(enabled ? theme.accent : theme.cardBorder, lineWidth: enabled ? 1.5 : 1)
 )
 }
-// MARK: - Tab 2: Raw CacheExtra Key Injector
 private var customKeyTabView: some View {
 ScrollView {
 VStack(alignment: .leading, spacing: 14) {
@@ -544,7 +537,6 @@ Divider().opacity(0.2)
 .padding()
 }
 }
-// MARK: - Tab 3: Backups & Themes
 private var backupsAndThemesTabView: some View {
 ScrollView {
 VStack(alignment: .leading, spacing: 18) {
@@ -638,7 +630,6 @@ restoreSnapshot(snap)
 .padding()
 }
 }
-// MARK: - Bottom Action Dock
 private var bottomActionDock: some View {
 HStack(spacing: 12) {
 Button {
@@ -698,7 +689,6 @@ RoundedRectangle(cornerRadius: 12, style: .continuous)
 .stroke(isError ? Color.red.opacity(0.4) : Color.green.opacity(0.4), lineWidth: 1)
 )
 }
-// MARK: - Core Plist Engine
 private func autoDetectSystemPlist() {
 for path in gestaltPaths {
 if FileManager.default.fileExists(atPath: path) {
@@ -795,7 +785,6 @@ showExporter = true
 showStatus("Failed to encode binary plist: (error.localizedDescription)", error: true)
 }
 }
-// MARK: - Snapshot Backup System
 private func backupDirectory() -> URL {
 let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 let dir = docs.appendingPathComponent("GestaltSnapshots", isDirectory: true)
@@ -844,7 +833,6 @@ statusBanner = (text, error)
 }
 }
 }
-// MARK: - Binary Plist FileDocument
 struct PlistBinaryDocument: FileDocument {
 static var readableContentTypes: [UTType] { [.propertyList] }
 var data: Data
@@ -858,7 +846,6 @@ func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
 FileWrapper(regularFileWithContents: data)
 }
 }
-// MARK: - Hex Color Helper
 extension Color {
 init(hex: String) {
 let cleaned = hex.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "#", with: "")
