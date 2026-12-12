@@ -1,6 +1,6 @@
 workflows:
   diagnostics-pal-build:
-    name: Diagnostics Pal iOS Build
+    name: tweaks apply
     instance_type: mac_mini_m2
     max_build_duration: 30
     environment:
@@ -15,9 +15,9 @@ workflows:
       - name: Generate Xcode Project
         script: |
           cat << 'EOF' > project.yml
-          name: DiagnosticsPal
+          name: GestaltPal
           options:
-            bundleIdPrefix: com.diagnosticspal
+            bundleIdPrefix: com.gestaltpal
             deploymentTarget:
               iOS: "17.0"
           targets:
