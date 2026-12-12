@@ -1,6 +1,6 @@
 workflows:
   diagnostics-pal-build:
-        - name: Generate Xcode Project
+        name: Generate Xcode Project
         script: |
           cat << 'EOF' > project.yml
           name: GestaltPal
