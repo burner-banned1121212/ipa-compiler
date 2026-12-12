@@ -1,6 +1,12 @@
 workflows:
   diagnostics-pal-build:
-        name: Generate Xcode Project
+    name: Gestalt Pal Build
+    max_build_duration: 30
+    environment:
+      vars:
+        XCODE_SCHEME: "GestaltPal"
+    scripts:
+      - name: Generate Xcode Project
         script: |
           cat << 'EOF' > project.yml
           name: GestaltPal
