@@ -8,6 +8,7 @@ workflows:
     scripts:
       - name: Generate Xcode Project
         script: |
+          set -e -x
           cat << 'EOF' > project.yml
           name: GestaltPal
           options:
@@ -35,6 +36,7 @@ workflows:
 
       - name: Build & Package Unsigned IPA
         script: |
+          set -e -x
           xcodebuild \
             -project GestaltPal.xcodeproj \
             -scheme GestaltPal \
@@ -45,6 +47,9 @@ workflows:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             build
+
+          echo "---- Contents of DerivedData Release-iphoneos ----"
+          ls -la "$HOME/Library/Developer/Xcode/DerivedData/GestaltPal-"*/Build/Products/Release-iphoneos/ || echo "NO BUILD OUTPUT FOUND"
 
           mkdir -p Payload
           cp -r "$HOME/Library/Developer/Xcode/DerivedData/GestaltPal-"*/Build/Products/Release-iphoneos/"Gestalt Pal.app" Payload/
