@@ -1,886 +1,872 @@
 import SwiftUI
-import Foundation
-
-// MARK: - M3 Palette (shared family with Calculator / Compass / Clock)
-
-struct M3Palette: Equatable {
-    var primary: Color
-    var onPrimary: Color
-    var primaryContainer: Color
-    var onPrimaryContainer: Color
-    var secondaryContainer: Color
-    var onSecondaryContainer: Color
-    var surface: Color
-    var onSurface: Color
-    var surfaceVariant: Color
-    var error: Color
-    var errorContainer: Color
-    var onErrorContainer: Color
-}
-
-enum PaletteOption: String, CaseIterable, Identifiable {
-    case teal, purple, amber, rose, forest
-    var id: String { rawValue }
-    var label: String {
-        switch self {
-        case .teal: return "Teal"
-        case .purple: return "Purple"
-        case .amber: return "Amber"
-        case .rose: return "Rose"
-        case .forest: return "Forest"
-        }
-    }
-
-    func palette(dark: Bool) -> M3Palette {
-        switch (self, dark) {
-        case (.teal, true):
-            return M3Palette(primary: Color(hex: "4FD8EB"), onPrimary: Color(hex: "00363D"), primaryContainer: Color(hex: "004F58"), onPrimaryContainer: Color(hex: "97F0FF"), secondaryContainer: Color(hex: "334B4F"), onSecondaryContainer: Color(hex: "CCE8EB"), surface: Color(hex: "0F1416"), onSurface: Color(hex: "DFE4E3"), surfaceVariant: Color(hex: "1A2023"), error: Color(hex: "FFB4AB"), errorContainer: Color(hex: "93000A"), onErrorContainer: Color(hex: "FFDAD6"))
-        case (.teal, false):
-            return M3Palette(primary: Color(hex: "006874"), onPrimary: Color(hex: "FFFFFF"), primaryContainer: Color(hex: "97F0FF"), onPrimaryContainer: Color(hex: "001F24"), secondaryContainer: Color(hex: "CCE8EB"), onSecondaryContainer: Color(hex: "051F23"), surface: Color(hex: "FAFDFC"), onSurface: Color(hex: "191C1C"), surfaceVariant: Color(hex: "DBE4E6"), error: Color(hex: "BA1A1A"), errorContainer: Color(hex: "FFDAD6"), onErrorContainer: Color(hex: "410002"))
-        case (.purple, true):
-            return M3Palette(primary: Color(hex: "D0BCFF"), onPrimary: Color(hex: "381E72"), primaryContainer: Color(hex: "4F378B"), onPrimaryContainer: Color(hex: "EADDFF"), secondaryContainer: Color(hex: "4A4458"), onSecondaryContainer: Color(hex: "E8DEF8"), surface: Color(hex: "141218"), onSurface: Color(hex: "E6E0E9"), surfaceVariant: Color(hex: "1D1B20"), error: Color(hex: "FFB4AB"), errorContainer: Color(hex: "93000A"), onErrorContainer: Color(hex: "FFDAD6"))
-        case (.purple, false):
-            return M3Palette(primary: Color(hex: "6750A4"), onPrimary: Color(hex: "FFFFFF"), primaryContainer: Color(hex: "EADDFF"), onPrimaryContainer: Color(hex: "21005D"), secondaryContainer: Color(hex: "E8DEF8"), onSecondaryContainer: Color(hex: "1D192B"), surface: Color(hex: "FFFBFE"), onSurface: Color(hex: "1C1B1F"), surfaceVariant: Color(hex: "E7E0EC"), error: Color(hex: "B3261E"), errorContainer: Color(hex: "F9DEDC"), onErrorContainer: Color(hex: "410E0B"))
-        case (.amber, true):
-            return M3Palette(primary: Color(hex: "FFB951"), onPrimary: Color(hex: "452B00"), primaryContainer: Color(hex: "633F00"), onPrimaryContainer: Color(hex: "FFDDB3"), secondaryContainer: Color(hex: "514530"), onSecondaryContainer: Color(hex: "EFE0CB"), surface: Color(hex: "18120A"), onSurface: Color(hex: "ECE1D8"), surfaceVariant: Color(hex: "2A2219"), error: Color(hex: "FFB4AB"), errorContainer: Color(hex: "93000A"), onErrorContainer: Color(hex: "FFDAD6"))
-        case (.amber, false):
-            return M3Palette(primary: Color(hex: "8B5000"), onPrimary: Color(hex: "FFFFFF"), primaryContainer: Color(hex: "FFDDB3"), onPrimaryContainer: Color(hex: "2B1700"), secondaryContainer: Color(hex: "F4E1C7"), onSecondaryContainer: Color(hex: "251A05"), surface: Color(hex: "FFFBFF"), onSurface: Color(hex: "1E1B16"), surfaceVariant: Color(hex: "EFE0CF"), error: Color(hex: "BA1A1A"), errorContainer: Color(hex: "FFDAD6"), onErrorContainer: Color(hex: "410002"))
-        case (.rose, true):
-            return M3Palette(primary: Color(hex: "FFB1C1"), onPrimary: Color(hex: "650027"), primaryContainer: Color(hex: "8E0038"), onPrimaryContainer: Color(hex: "FFD9DF"), secondaryContainer: Color(hex: "5D3F42"), onSecondaryContainer: Color(hex: "FFD9DF"), surface: Color(hex: "191113"), onSurface: Color(hex: "F0DEE0"), surfaceVariant: Color(hex: "29181B"), error: Color(hex: "FFB4AB"), errorContainer: Color(hex: "93000A"), onErrorContainer: Color(hex: "FFDAD6"))
-        case (.rose, false):
-            return M3Palette(primary: Color(hex: "B81B53"), onPrimary: Color(hex: "FFFFFF"), primaryContainer: Color(hex: "FFD9DF"), onPrimaryContainer: Color(hex: "3F0019"), secondaryContainer: Color(hex: "FFD9DF"), onSecondaryContainer: Color(hex: "3F0019"), surface: Color(hex: "FFF8F7"), onSurface: Color(hex: "22191A"), surfaceVariant: Color(hex: "F3DDE0"), error: Color(hex: "BA1A1A"), errorContainer: Color(hex: "FFDAD6"), onErrorContainer: Color(hex: "410002"))
-        case (.forest, true):
-            return M3Palette(primary: Color(hex: "A1D592"), onPrimary: Color(hex: "0B3909"), primaryContainer: Color(hex: "235220"), onPrimaryContainer: Color(hex: "BCF1AC"), secondaryContainer: Color(hex: "414941"), onSecondaryContainer: Color(hex: "CDE8C3"), surface: Color(hex: "10140F"), onSurface: Color(hex: "E0E4DA"), surfaceVariant: Color(hex: "1C2118"), error: Color(hex: "FFB4AB"), errorContainer: Color(hex: "93000A"), onErrorContainer: Color(hex: "FFDAD6"))
-        case (.forest, false):
-            return M3Palette(primary: Color(hex: "3B6939"), onPrimary: Color(hex: "FFFFFF"), primaryContainer: Color(hex: "BCF1AC"), onPrimaryContainer: Color(hex: "002201"), secondaryContainer: Color(hex: "D9E8CF"), onSecondaryContainer: Color(hex: "131F0F"), surface: Color(hex: "FBFDF6"), onSurface: Color(hex: "1A1C18"), surfaceVariant: Color(hex: "DEE5D8"), error: Color(hex: "BA1A1A"), errorContainer: Color(hex: "FFDAD6"), onErrorContainer: Color(hex: "410002"))
-        }
-    }
-}
-
-extension Color {
-    init(hex: String) {
-        var cleaned = hex.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "#", with: "")
-        var rgb: UInt64 = 0
-        Scanner(string: cleaned).scanHexInt64(&rgb)
-        let r = Double((rgb >> 16) & 0xFF) / 255
-        let g = Double((rgb >> 8) & 0xFF) / 255
-        let b = Double(rgb & 0xFF) / 255
-        self.init(red: r, green: g, blue: b)
-    }
-}
-
-enum AppTheme: String, CaseIterable, Identifiable {
-    case system, light, dark
-    var id: String { rawValue }
-    var label: String {
-        switch self {
-        case .system: return "System"
-        case .light: return "Light"
-        case .dark: return "Dark"
-        }
-    }
-    var colorScheme: ColorScheme? {
-        switch self {
-        case .system: return nil
-        case .light: return .light
-        case .dark: return .dark
-        }
-    }
-}
-
-final class ThemeStore: ObservableObject {
-    @AppStorage("gestaltedit.palette") var paletteOptionRaw: String = PaletteOption.teal.rawValue
-    func palette(for scheme: ColorScheme?) -> M3Palette {
-        let dark = (scheme ?? .dark) == .dark
-        return (PaletteOption(rawValue: paletteOptionRaw) ?? .teal).palette(dark: dark)
-    }
-}
-
-// MARK: - Plist location
-
-enum GestaltPaths {
-    static let candidates: [String] = [
-        "/var/containers/Shared/SystemGroup/systemgroup.com.apple.mobilegestaltcache/Library/Caches/com.apple.MobileGestalt.plist",
-        "/var/MobileSoftwareUpdate/MobileGestalt.plist",
-        "/System/Library/Caches/com.apple.MobileGestalt.plist"
-    ]
-    static func locate() -> String? {
-        candidates.first { FileManager.default.fileExists(atPath: $0) }
-    }
-}
-
-// MARK: - Backups
-
-struct GestaltBackup: Identifiable, Codable {
-    var id: UUID = UUID()
-    var timestamp: Date = Date()
-    var label: String
-    var snapshotPath: String
-}
-
-final class BackupStore: ObservableObject {
-    @Published var backups: [GestaltBackup] = []
-    private let key = "gestaltedit.backups.v1"
-    private let backupDir: URL
-
-    init() {
-        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        backupDir = docs.appendingPathComponent("GestaltBackups", isDirectory: true)
-        try? FileManager.default.createDirectory(at: backupDir, withIntermediateDirectories: true)
-        load()
-    }
-
-    func recordBackup(label: String, currentPlistPath: String) {
-        let snapshotName = "\(Int(Date().timeIntervalSince1970))-\(UUID().uuidString.prefix(8)).plist"
-        let snapshotURL = backupDir.appendingPathComponent(snapshotName)
-        try? FileManager.default.copyItem(at: URL(fileURLWithPath: currentPlistPath), to: snapshotURL)
-        backups.insert(GestaltBackup(label: label, snapshotPath: snapshotURL.path), at: 0)
-        persist()
-    }
-
-    func restore(_ backup: GestaltBackup, to plistPath: String) -> Bool {
-        guard FileManager.default.fileExists(atPath: backup.snapshotPath) else { return false }
-        do {
-            if FileManager.default.fileExists(atPath: plistPath) {
-                try FileManager.default.removeItem(atPath: plistPath)
-            }
-            try FileManager.default.copyItem(atPath: backup.snapshotPath, toPath: plistPath)
-            return true
-        } catch { return false }
-    }
-
-    private func persist() {
-        if let data = try? JSONEncoder().encode(backups) {
-            UserDefaults.standard.set(data, forKey: key)
-        }
-    }
-    private func load() {
-        if let data = UserDefaults.standard.data(forKey: key),
-           let decoded = try? JSONDecoder().decode([GestaltBackup].self, from: data) {
-            backups = decoded
-        }
-    }
-}
-
-// MARK: - Gestalt core
-// Plain plist read/write. Whether a write actually succeeds depends on the
-// device's current sandbox state — no bypass logic lives in this file.
-
-final class GestaltCore: ObservableObject {
-    @Published var plistPath: String?
-    @Published var lastError: String?
-    private var dict: NSMutableDictionary?
-
-    init() {
-        if let path = GestaltPaths.locate() {
-            plistPath = path
-            dict = NSMutableDictionary(contentsOfFile: path)
-        }
-    }
-
-    private func cacheExtra() -> NSMutableDictionary? {
-        (dict?["CacheExtra"] as? NSMutableDictionary) ?? (dict?["CacheData"] as? NSMutableDictionary) ?? dict
-    }
-
-    func allKeys() -> [String] {
-        (cacheExtra()?.allKeys as? [String])?.sorted() ?? []
-    }
-
-    func read(_ key: String) -> Any? { cacheExtra()?[key] }
-
-    @discardableResult
-    private func commit() -> Bool {
-        guard let path = plistPath else { return false }
-        guard dict?.write(toFile: path, atomically: true) == true else {
-            lastError = "Write failed — sandbox likely rejected it on this build."
-            return false
-        }
-        lastError = nil
-        return true
-    }
-
-    @discardableResult
-    func write(_ key: String, value: Any, label: String, backupStore: BackupStore) -> Bool {
-        guard let path = plistPath, let cache = cacheExtra() else {
-            lastError = "Plist not loaded."
-            return false
-        }
-        backupStore.recordBackup(label: label, currentPlistPath: path)
-        cache[key] = value
-        return commit()
-    }
-
-    @discardableResult
-    func writeBatch(_ values: [String: Any], label: String, backupStore: BackupStore) -> Bool {
-        guard let path = plistPath, let cache = cacheExtra() else {
-            lastError = "Plist not loaded."
-            return false
-        }
-        backupStore.recordBackup(label: label, currentPlistPath: path)
-        for (k, v) in values { cache[k] = v }
-        return commit()
-    }
-
-    @discardableResult
-    func setDynamicIslandSubtype(_ subtype: Int, backupStore: BackupStore) -> Bool {
-        guard let cache = cacheExtra(),
-              var artwork = cache["oPeik/9e8lQWMszEjbPzng"] as? [String: Any],
-              let path = plistPath else {
-            lastError = "ArtworkDevice dictionary missing — cannot set Dynamic Island on this build."
-            return false
-        }
-        backupStore.recordBackup(label: "Dynamic Island subtype", currentPlistPath: path)
-        artwork["ArtworkDeviceSubType"] = subtype
-        cache["oPeik/9e8lQWMszEjbPzng"] = artwork
-        cache["YlEtTtHlNesRBMal1CqRaA"] = 1
-        return commit()
-    }
-
-    func reload() {
-        guard let path = plistPath else { return }
-        dict = NSMutableDictionary(contentsOfFile: path)
-    }
-}
-
-// MARK: - Tweak catalog (real keys)
-
-enum TweakCategory: String, CaseIterable, Identifiable {
-    case display, hardware, audio, ipad, settings, region, internalFeatures
-    var id: String { rawValue }
-    var label: String {
-        switch self {
-        case .display: return "Display & Appearance"
-        case .hardware: return "Hardware"
-        case .audio: return "Audio"
-        case .ipad: return "iPad Capabilities"
-        case .settings: return "Settings Shortcuts"
-        case .region: return "Region"
-        case .internalFeatures: return "Internal & Research"
-        }
-    }
-    var icon: String {
-        switch self {
-        case .display: return "sparkles.rectangle.stack"
-        case .hardware: return "cpu"
-        case .audio: return "waveform"
-        case .ipad: return "ipad"
-        case .settings: return "switch.2"
-        case .region: return "globe"
-        case .internalFeatures: return "wrench.and.screwdriver"
-        }
-    }
-}
-
-struct Tweak: Identifiable {
-    var id = UUID()
-    var title: String
-    var detail: String
-    var category: TweakCategory
-    var values: [String: Any]
-    var isRisky: Bool = false
-}
-
-enum TweakCatalog {
-    static let all: [Tweak] = [
-        Tweak(title: "Dynamic Island", detail: "Enables Dynamic Island. Use the picker below for layout/subtype.",
-              category: .display, values: ["YlEtTtHlNesRBMal1CqRaA": 1]),
-        Tweak(title: "Always-On Display", detail: "May increase burn-in risk on unsupported panels.",
-              category: .display, values: ["2OOJf1VhaM7NxfRok3HbWQ": 1, "j8/Omm6s1lsmTDFsXjsBfA": 1], isRisky: true),
-        Tweak(title: "AOD Vibrancy", detail: "Use if Always-On rendering looks incorrect.",
-              category: .display, values: ["ykpu7qyhqFweVMKtxNylWA": 1]),
-        Tweak(title: "Brighter Always-On Display", detail: "Higher AOD brightness on supported panels. Increases power use/burn-in risk.",
-              category: .display, values: ["7brdL5xrEUWnlF9C0kdg5A": 1], isRisky: true),
-        Tweak(title: "Always-On Widgets", detail: "Advertises support for Always-On flipbook widgets.",
-              category: .display, values: ["aoJSd/MXk7M40NgXTM6x+g": 1]),
-        Tweak(title: "HDR Photos", detail: "Advertises HDR photo display support.",
-              category: .display, values: ["a1r7npIrhXsZ7SmKRKC1eA": 1]),
-        Tweak(title: "Disable Wallpaper Parallax", detail: "Stops wallpaper motion based on device movement.",
-              category: .display, values: ["UIParallaxCapability": 0]),
-        Tweak(title: "Enable Liquid Glass Low-Performance", detail: "For iOS 26+.",
-              category: .display, values: ["SAGvsp6O6kAQ4fEfDJpC4Q": 1]),
-        Tweak(title: "Disable Liquid Glass Low-Performance", detail: "Mutually exclusive with the option above.",
-              category: .display, values: ["SAGvsp6O6kAQ4fEfDJpC4Q": 0]),
-
-        Tweak(title: "Boot & Shutdown Chime", detail: "Enables the boot/shutdown chime capability.",
-              category: .hardware, values: ["QHxt+hGLaBPbQJbXiUJX3w": 1]),
-        Tweak(title: "Charge Limit Menu", detail: "Shows the Settings menu; actual limiting depends on hardware.",
-              category: .hardware, values: ["37NVydb//GP/GrhuTN+exg": 1]),
-        Tweak(title: "Tap to Wake", detail: "Primarily for models where it's normally unavailable.",
-              category: .hardware, values: ["yZf3GTRMGTuwSV/lD7Cagw": 1]),
-
-        Tweak(title: "Audio Mix", detail: "Requires compatible recordings and system support.",
-              category: .audio, values: ["aVL5GE3tx0LSCI/ErfrJGA": 1]),
-        Tweak(title: "FaceTime Spatial Audio", detail: "Availability depends on device and call.",
-              category: .audio, values: ["/EVOCjM/Nmb2roP5ebtEFA": 1]),
-
-        Tweak(title: "Stage Manager Support", detail: "Marks the device as supporting Stage Manager.",
-              category: .ipad, values: ["qeaj75wk3HF4DwQ8qbIi7g": 1]),
-        Tweak(title: "Allow iPad Apps", detail: "Enables iPad app compatibility types on iPhone.",
-              category: .ipad, values: ["9MZ5AdH43csAUajl/dU+IQ": [1, 2]]),
-
-        Tweak(title: "Camera Control Settings", detail: "Shows Camera Control settings and related capabilities.",
-              category: .settings, values: ["CwvKxM2cEogD3p+HYgaW0Q": 1, "oOV1jhJbdV3AddkcCg0AEA": 1]),
-        Tweak(title: "Apple Pencil Settings", detail: "Shows the Apple Pencil settings page.",
-              category: .settings, values: ["yhHcB0iH0d1XzPO/CFd3ow": 1]),
-        Tweak(title: "Action Button Settings", detail: "Shows the Action Button settings page.",
-              category: .settings, values: ["cT44WE1EohiwRzhsZ8xEsw": 1]),
-        Tweak(title: "Collision SOS", detail: "Shows collision detection in SOS settings.",
-              category: .settings, values: ["HCzWusHQwZDea6nNhaKndw": 1]),
-        Tweak(title: "PWM Display Settings", detail: "Advertises pulse-width maximization support.",
-              category: .settings, values: ["6IejgN+1Fmu5/QrZFOIeNw": 1]),
-        Tweak(title: "DisplayPort Output", detail: "A compatible port, adapter and display are still required.",
-              category: .settings, values: ["CoWnN4xo783YGn4wLrUatA": 1]),
-
-        Tweak(title: "Apple Internal Install", detail: "Enables internal capabilities such as Metal HUD; some services may misbehave.",
-              category: .internalFeatures, values: ["EqrsVvjcYDdxHBiQmGhAWw": 1], isRisky: true),
-        Tweak(title: "Internal Storage View", detail: "Shows internal files in Storage settings. High risk on some iPads.",
-              category: .internalFeatures, values: ["LBJfwOEzExRxzlAnSuI7eg": 1], isRisky: true),
-        Tweak(title: "Security Research Device Mode", detail: "Marks the device as a Security Research Device.",
-              category: .internalFeatures, values: ["XYlJKKkj2hztRP1NWWnhlw": 1], isRisky: true),
-        Tweak(title: "Internal Settings Bundle", detail: "May affect system services; does not install missing internal components.",
-              category: .internalFeatures, values: ["Oji6HRoPi7rH7HPdWVakuw": 1], isRisky: true),
-    ]
-}
-
-struct DynamicIslandOption: Identifiable, Hashable {
-    let subtype: Int
-    let title: String
-    var id: Int { subtype }
-    static let all: [DynamicIslandOption] = [
-        .init(subtype: 2436, title: "iPhone X-style Gestures (SE)"),
-        .init(subtype: 2556, title: "iPhone 14 Pro"),
-        .init(subtype: 2796, title: "iPhone 14 Pro Max"),
-        .init(subtype: 2622, title: "iPhone 16 Pro"),
-        .init(subtype: 2868, title: "iPhone 16 Pro Max"),
-        .init(subtype: 2736, title: "iPhone Air")
-    ]
-}
-
-struct RegionPreset: Identifiable {
-    let code: String
-    let title: String
-    var id: String { code }
-    var salesCode: String { code + "/A" }
-    static let all: [Self] = [
-        .init(code: "LL", title: "United States"),
-        .init(code: "ZA", title: "Hong Kong"),
-        .init(code: "J", title: "Japan"),
-        .init(code: "CH", title: "China Mainland"),
-        .init(code: "TA", title: "Taiwan"),
-        .init(code: "B", title: "United Kingdom"),
-        .init(code: "C", title: "Canada")
-    ]
-}
-
-// MARK: - App Entry
+import UniformTypeIdentifiers
 
 @main
-struct GestaltEditApp: App {
-    @StateObject private var themeStore = ThemeStore()
-    @AppStorage("gestaltedit.theme") private var themeRaw: String = AppTheme.system.rawValue
-
+struct GestaltPalApp: App {
+    @StateObject private var themeManager = AppThemeManager()
+    
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .environmentObject(themeStore)
-                .preferredColorScheme(AppTheme(rawValue: themeRaw)?.colorScheme)
+            MainDashboardView()
+                .environmentObject(themeManager)
+                .preferredColorScheme(themeManager.selectedTheme.colorScheme)
         }
     }
 }
 
-enum RootTab: String, CaseIterable {
-    case tweaks = "Tweaks"
-    case island = "Island"
-    case editor = "Editor"
-    case backups = "Backups"
-    case settings = "Settings"
-
-    var icon: String {
-        switch self {
-        case .tweaks: return "slider.horizontal.3"
-        case .island: return "capsule.portrait"
-        case .editor: return "text.magnifyingglass"
-        case .backups: return "clock.arrow.circlepath"
-        case .settings: return "gearshape"
-        }
-    }
+// MARK: - Custom Themes
+struct CoolTheme {
+    let id: String
+    let name: String
+    let icon: String
+    let colorScheme: ColorScheme
+    let backgroundTop: Color
+    let backgroundBottom: Color
+    let cardBackground: Color
+    let cardBorder: Color
+    let accent: Color
+    let secondaryAccent: Color
+    let textPrimary: Color
+    let textSecondary: Color
 }
 
-struct RootView: View {
-    @EnvironmentObject var themeStore: ThemeStore
-    @Environment(\.colorScheme) private var systemScheme
-    @StateObject private var core = GestaltCore()
-    @StateObject private var backupStore = BackupStore()
-    @State private var tab: RootTab = .tweaks
-    @State private var showRestartConfirm = false
-
-    private var palette: M3Palette { themeStore.palette(for: systemScheme) }
-
-    var body: some View {
-        ZStack(alignment: .bottom) {
-            palette.surface.ignoresSafeArea()
-
-            VStack(spacing: 0) {
-                header
-                Group {
-                    switch tab {
-                    case .tweaks: TweaksView(core: core, backupStore: backupStore, palette: palette)
-                    case .island: DynamicIslandView(core: core, backupStore: backupStore, palette: palette)
-                    case .editor: FieldEditorView(core: core, backupStore: backupStore, palette: palette)
-                    case .backups: BackupsView(core: core, backupStore: backupStore, palette: palette)
-                    case .settings: SettingsView(themeStore: themeStore, palette: palette)
-                    }
-                }
-            }
-            .padding(.bottom, 78)
-
-            BottomBar(tab: $tab, palette: palette)
-                .padding(.bottom, 10)
-        }
-        .confirmationDialog("Restart device to apply changes?",
-                             isPresented: $showRestartConfirm,
-                             titleVisibility: .visible) {
-            Button("Restart Now", role: .destructive) { restartDevice() }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Some MobileGestalt values only take effect after a full restart.")
-        }
-    }
-
-    private var header: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("GestaltEdit")
-                    .font(.system(size: 24, weight: .bold, design: .rounded))
-                    .foregroundStyle(palette.onSurface)
-                Text(core.plistPath != nil ? "Plist loaded" : "Plist unavailable")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(core.plistPath != nil ? palette.primary : palette.error)
-            }
-            Spacer()
-            Button {
-                showRestartConfirm = true
-            } label: {
-                Image(systemName: "arrow.clockwise.circle.fill")
-                    .font(.system(size: 26))
-                    .foregroundStyle(palette.error)
-            }
-        }
-        .padding(.horizontal, 20)
-        .padding(.top, 16)
-        .padding(.bottom, 10)
-    }
-
-    private func restartDevice() {
-        let task = Process()
-        task.launchPath = "/sbin/reboot"
-        if (try? task.run()) == nil {
-            let alt = Process()
-            alt.launchPath = "/usr/sbin/reboot"
-            try? alt.run()
-        }
-    }
-}
-
-// MARK: - Bottom Bar
-
-struct BottomBar: View {
-    @Binding var tab: RootTab
-    let palette: M3Palette
-
-    var body: some View {
-        HStack(spacing: 2) {
-            ForEach(RootTab.allCases, id: \.self) { item in
-                Button {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) { tab = item }
-                } label: {
-                    VStack(spacing: 2) {
-                        Image(systemName: item.icon)
-                            .font(.system(size: 18, weight: .medium))
-                        Text(item.rawValue)
-                            .font(.system(size: 9, weight: .semibold))
-                    }
-                    .foregroundStyle(tab == item ? palette.onPrimaryContainer : palette.onSurface.opacity(0.6))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 9)
-                    .background(
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(tab == item ? palette.primaryContainer : Color.clear)
-                    )
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(6)
-        .background(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(palette.surfaceVariant)
-                .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
+final class AppThemeManager: ObservableObject {
+    @AppStorage("gestaltpal.theme.id") var selectedThemeID: String = "obsidian"
+    
+    let themes: [CoolTheme] = [
+        CoolTheme(
+            id: "obsidian",
+            name: "Cyber Obsidian",
+            icon: "sparkles",
+            colorScheme: .dark,
+            backgroundTop: Color(hex: "090B10"),
+            backgroundBottom: Color(hex: "121726"),
+            cardBackground: Color(hex: "161C2E").opacity(0.85),
+            cardBorder: Color(hex: "38BDF8").opacity(0.28),
+            accent: Color(hex: "38BDF8"),
+            secondaryAccent: Color(hex: "818CF8"),
+            textPrimary: .white,
+            textSecondary: Color(hex: "94A3B8")
+        ),
+        CoolTheme(
+            id: "titanium",
+            name: "Midnight Titanium",
+            icon: "iphone.gen3",
+            colorScheme: .dark,
+            backgroundTop: Color(hex: "0C0C0E"),
+            backgroundBottom: Color(hex: "1C1C21"),
+            cardBackground: Color(hex: "1F1F24").opacity(0.9),
+            cardBorder: Color.white.opacity(0.14),
+            accent: Color(hex: "F59E0B"),
+            secondaryAccent: Color(hex: "FB7185"),
+            textPrimary: Color(hex: "F8FAFC"),
+            textSecondary: Color(hex: "A1A1AA")
+        ),
+        CoolTheme(
+            id: "crimson",
+            name: "Phantom Crimson",
+            icon: "flame.fill",
+            colorScheme: .dark,
+            backgroundTop: Color(hex: "0E070A"),
+            backgroundBottom: Color(hex: "1F0D14"),
+            cardBackground: Color(hex: "241018").opacity(0.88),
+            cardBorder: Color(hex: "F43F5E").opacity(0.3),
+            accent: Color(hex: "F43F5E"),
+            secondaryAccent: Color(hex: "FB923C"),
+            textPrimary: .white,
+            textSecondary: Color(hex: "FDA4AF").opacity(0.75)
+        ),
+        CoolTheme(
+            id: "frost",
+            name: "Arctic Frost",
+            icon: "snowflake",
+            colorScheme: .light,
+            backgroundTop: Color(hex: "F0F4F8"),
+            backgroundBottom: Color(hex: "E2E8F0"),
+            cardBackground: Color.white.opacity(0.85),
+            cardBorder: Color(hex: "0284C7").opacity(0.2),
+            accent: Color(hex: "0284C7"),
+            secondaryAccent: Color(hex: "6366F1"),
+            textPrimary: Color(hex: "0F172A"),
+            textSecondary: Color(hex: "475569")
         )
-        .padding(.horizontal, 14)
+    ]
+    
+    var selectedTheme: CoolTheme {
+        themes.first { $0.id == selectedThemeID } ?? themes[0]
     }
 }
 
-// MARK: - Tweaks Tab
+// MARK: - Data Models
+enum TweakCategory: String, CaseIterable {
+    case hardware = "Hardware Spoof"
+    case features = "System Features"
+    case regional = "Region & Audio"
+}
 
-struct TweaksView: View {
-    @ObservedObject var core: GestaltCore
-    @ObservedObject var backupStore: BackupStore
-    let palette: M3Palette
-    @State private var resultMessage: String?
-    @State private var selectedCategory: TweakCategory? = nil
+enum GestaltValueType {
+    case bool(Bool)
+    case int(Int)
+    case string(String)
+}
 
-    var filtered: [Tweak] {
-        guard let cat = selectedCategory else { return TweakCatalog.all }
-        return TweakCatalog.all.filter { $0.category == cat }
-    }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    categoryChip(nil, label: "All", icon: "square.grid.2x2")
-                    ForEach(TweakCategory.allCases) { cat in
-                        categoryChip(cat, label: cat.label, icon: cat.icon)
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-            }
-
-            ScrollView {
-                LazyVStack(spacing: 10) {
-                    ForEach(filtered) { tweak in
-                        TweakCard(tweak: tweak, palette: palette) {
-                            let ok = core.writeBatch(tweak.values, label: tweak.title, backupStore: backupStore)
-                            resultMessage = ok ? "Applied \"\(tweak.title)\". Restart to take effect." : (core.lastError ?? "Failed.")
-                        }
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 20)
-            }
+struct GestaltPatchItem: Identifiable {
+    let id = UUID()
+    let title: String
+    let subtitle: String
+    let key: String
+    let category: TweakCategory
+    let icon: String
+    var value: GestaltValueType
+    var isEnabled: Bool = false
+    var editableText: String = ""
+    
+    init(title: String, subtitle: String, key: String, category: TweakCategory, icon: String, value: GestaltValueType) {
+        self.title = title
+        self.subtitle = subtitle
+        self.key = key
+        self.category = category
+        self.icon = icon
+        self.value = value
+        switch value {
+        case .bool(let b): self.editableText = b ? "true" : "false"
+        case .int(let i): self.editableText = String(i)
+        case .string(let s): self.editableText = s
         }
-        .alert("Result", isPresented: Binding(get: { resultMessage != nil }, set: { if !$0 { resultMessage = nil } })) {
-            Button("OK") { resultMessage = nil }
-        } message: { Text(resultMessage ?? "") }
     }
+}
 
-    private func categoryChip(_ cat: TweakCategory?, label: String, icon: String) -> some View {
-        let isSelected = selectedCategory == cat
-        return Button {
-            withAnimation(.easeInOut(duration: 0.2)) { selectedCategory = cat }
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: icon).font(.system(size: 12, weight: .medium))
-                Text(label).font(.system(size: 13, weight: .semibold, design: .rounded))
-            }
-            .foregroundStyle(isSelected ? palette.onPrimary : palette.onSurface.opacity(0.7))
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .background(
-                Capsule().fill(isSelected ? palette.primary : palette.surfaceVariant)
+struct PlistBackupSnapshot: Identifiable, Codable {
+    var id = UUID()
+    let date: Date
+    let label: String
+    let fileName: String
+}
+
+// MARK: - Main Dashboard View
+struct MainDashboardView: View {
+    @EnvironmentObject var themeManager: AppThemeManager
+    
+    private let gestaltPaths = [
+        "/var/containers/Shared/SystemGroup/systemgroup.com.apple.mobilegestaltcache/Library/Caches/com.apple.MobileGestalt.plist",
+        "/var/MobileSoftwareUpdate/MobileGestalt.plist"
+    ]
+    
+    @State private var selectedTab: Int = 0
+    @State private var rootPlist: [String: Any] = [:]
+    @State private var cacheExtra: [String: Any] = [:]
+    @State private var activeSourceLabel: String = "No Plist Loaded"
+    @State private var statusBanner: (text: String, isError: Bool)? = nil
+    
+    @State private var showImporter = false
+    @State private var showExporter = false
+    @State private var exportDoc: PlistBinaryDocument?
+    @State private var showRebootPrompt = false
+    
+    @State private var customKey: String = ""
+    @State private var customValue: String = ""
+    @State private var customType: Int = 0
+    
+    @State private var snapshots: [PlistBackupSnapshot] = []
+    
+    @State private var patches: [GestaltPatchItem] = [
+        GestaltPatchItem(
+            title: "Dynamic Island",
+            subtitle: "ArtworkDeviceSubType • 2556",
+            key: "ArtworkDeviceSubType",
+            category: .hardware,
+            icon: "capsule.fill",
+            value: .int(2556)
+        ),
+        GestaltPatchItem(
+            title: "Device Model Identifier",
+            subtitle: "ProductType spoof (e.g. iPhone17,2)",
+            key: "ProductType",
+            category: .hardware,
+            icon: "cpu",
+            value: .string("iPhone17,2")
+        ),
+        GestaltPatchItem(
+            title: "Always-On Display",
+            subtitle: "Enable native AoD pipeline",
+            key: "j8/O6Tl65X1ol04ei+YxG+",
+            category: .features,
+            icon: "sun.min.fill",
+            value: .bool(true)
+        ),
+        GestaltPatchItem(
+            title: "Apple Intelligence",
+            subtitle: "Force device eligibility flag",
+            key: "A62OafQ85EJAiiqKn4agtg",
+            category: .features,
+            icon: "brain.head.profile",
+            value: .bool(true)
+        ),
+        GestaltPatchItem(
+            title: "Stage Manager",
+            subtitle: "Enable multi-window multitasking",
+            key: "qeaj75wk3HF4DwQ8qbIi7g",
+            category: .features,
+            icon: "squares.leading.rectangle",
+            value: .bool(true)
+        ),
+        GestaltPatchItem(
+            title: "Action Button",
+            subtitle: "Hardware ring/silent switch override",
+            key: "cT44WE1EohiwRzhsZ8xEsw",
+            category: .hardware,
+            icon: "button.vertical.left.press.fill",
+            value: .bool(true)
+        ),
+        GestaltPatchItem(
+            title: "Disable Shutter Sound",
+            subtitle: "Region code override (US)",
+            key: "h63QSdBCiT/z0WU6rdQv6Q",
+            category: .regional,
+            icon: "camera.shutter.button.fill",
+            value: .string("US")
+        ),
+        GestaltPatchItem(
+            title: "Startup Boot Chime",
+            subtitle: "Enable Mac-style power chime",
+            key: "7NoMrTiGz1U1DR29+G+l1w",
+            category: .regional,
+            icon: "speaker.wave.3.fill",
+            value: .bool(true)
+        )
+    ]
+    
+    var theme: CoolTheme { themeManager.selectedTheme }
+    
+    var activePatchCount: Int {
+        patches.filter(\.isEnabled).count + (customKey.trimmingCharacters(in: .whitespaces).isEmpty ? 0 : 1)
+    }
+    
+    var body: some View {
+        ZStack {
+            LinearGradient(
+                colors: [theme.backgroundTop, theme.backgroundBottom],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
             )
+            .ignoresSafeArea()
+            
+            VStack(spacing: 0) {
+                headerBar
+                
+                if let banner = statusBanner {
+                    statusToast(text: banner.text, isError: banner.isError)
+                        .padding(.horizontal)
+                        .padding(.top, 8)
+                }
+                
+                customTabSwitcher
+                    .padding(.horizontal)
+                    .padding(.top, 12)
+                
+                TabView(selection: $selectedTab) {
+                    spoofTabView.tag(0)
+                    customKeyTabView.tag(1)
+                    backupsAndThemesTabView.tag(2)
+                }
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                
+                bottomActionDock
+            }
         }
-        .buttonStyle(.plain)
-    }
+        .onAppear {
+            loadSavedSnapshots()
+            autoDetectSystemPlist()
+        }
+        .fileImporter(
+            isPresented: $showImporter,
+            allowedContentTypes: [.propertyList, .xml, .data],
+            allowsMultipleSelection: false
+        ) { handleImport($0) }
+        .fileExporter(
+            isPresented: $showExporter,
+            document: exportDoc,
+            contentType: .propertyList,
+            defaultFilename: "com.apple.MobileGestalt.plist"
+        ) { result in
+            switch result {
+            case .success(let url):
+                showStatus("Exported binary plist to \(url.lastPathComponent)", error: false)
+            case .failure(let err):
+                showStatus("Export failed: \(err.localizedDescription)", error: true)
+            }
+        }
+.alert("Apply Complete — Reboot Device", isPresented: $showRebootPrompt) {
+Button("Got It", role: .cancel) {}
+} message: {
+Text("Patched MobileGestalt cache written. Restart your device manually (Volume Up, Volume Down, then hold Side Button) for changes to take effect.")
 }
-
-struct TweakCard: View {
-    let tweak: Tweak
-    let palette: M3Palette
-    let onApply: () -> Void
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: tweak.category.icon)
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(palette.primary)
-                .frame(width: 32, height: 32)
-                .background(Circle().fill(palette.primaryContainer.opacity(0.4)))
-
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text(tweak.title)
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundStyle(palette.onSurface)
-                    if tweak.isRisky {
-                        Text("RISKY")
-                            .font(.system(size: 9, weight: .bold))
-                            .foregroundStyle(palette.onErrorContainer)
-                            .padding(.horizontal, 6).padding(.vertical, 2)
-                            .background(Capsule().fill(palette.errorContainer))
-                    }
-                }
-                Text(tweak.detail)
-                    .font(.system(size: 12))
-                    .foregroundStyle(palette.onSurface.opacity(0.6))
-            }
-
-            Spacer()
-
-            Button(action: onApply) {
-                Text("Apply")
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
-                    .foregroundStyle(palette.onPrimary)
-                    .padding(.horizontal, 12).padding(.vertical, 8)
-                    .background(Capsule().fill(palette.primary))
-            }
-            .buttonStyle(.plain)
-        }
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(palette.surfaceVariant))
-    }
 }
-
-// MARK: - Dynamic Island Tab
-
-struct DynamicIslandView: View {
-    @ObservedObject var core: GestaltCore
-    @ObservedObject var backupStore: BackupStore
-    let palette: M3Palette
-    @State private var resultMessage: String?
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 14) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(palette.surfaceVariant)
-                        .frame(height: 160)
-                    Capsule()
-                        .fill(Color.black)
-                        .frame(width: 110, height: 32)
-                        .offset(y: -40)
-                }
-                .padding(.top, 10)
-
-                ForEach(DynamicIslandOption.all) { option in
-                    Button {
-                        let ok = core.setDynamicIslandSubtype(option.subtype, backupStore: backupStore)
-                        resultMessage = ok ? "Set subtype \(option.subtype) (\(option.title)). Restart to apply." : (core.lastError ?? "Failed.")
-                    } label: {
-                        HStack {
-                            Text(option.title)
-                                .font(.system(size: 15, weight: .medium, design: .rounded))
-                                .foregroundStyle(palette.onSurface)
-                            Spacer()
-                            Text("\(option.subtype)")
-                                .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                                .foregroundStyle(palette.onSurface.opacity(0.5))
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(palette.primary)
-                        }
-                        .padding(16)
-                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(palette.surfaceVariant))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 20)
-        }
-        .alert("Result", isPresented: Binding(get: { resultMessage != nil }, set: { if !$0 { resultMessage = nil } })) {
-            Button("OK") { resultMessage = nil }
-        } message: { Text(resultMessage ?? "") }
-    }
+// MARK: - Header Bar
+private var headerBar: some View {
+HStack(spacing: 14) {
+ZStack {
+RoundedRectangle(cornerRadius: 14, style: .continuous)
+.fill(
+LinearGradient(
+colors: [theme.accent, theme.secondaryAccent],
+startPoint: .topLeading,
+endPoint: .bottomTrailing
+)
+)
+.frame(width: 44, height: 44)
+Image(systemName: "cpu.fill")
+.font(.title3.bold())
+.foregroundStyle(.white)
 }
-
-// MARK: - Field Editor Tab
-
-struct FieldEditorView: View {
-    @ObservedObject var core: GestaltCore
-    @ObservedObject var backupStore: BackupStore
-    let palette: M3Palette
-    @State private var searchText = ""
-    @State private var selectedKey: String?
-    @State private var editValue = ""
-    @State private var editAsBool = false
-    @State private var valueIsBool = false
-    @State private var resultMessage: String?
-
-    var filteredKeys: [String] {
-        let keys = core.allKeys()
-        guard !searchText.isEmpty else { return keys }
-        return keys.filter { $0.localizedCaseInsensitiveContains(searchText) }
-    }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Image(systemName: "magnifyingglass").foregroundStyle(palette.onSurface.opacity(0.5))
-                TextField("Search keys", text: $searchText)
-                    .foregroundStyle(palette.onSurface)
-            }
-            .padding(12)
-            .background(RoundedRectangle(cornerRadius: 14).fill(palette.surfaceVariant))
-            .padding(.horizontal, 16)
-            .padding(.top, 10)
-
-            ScrollView {
-                LazyVStack(spacing: 6) {
-                    ForEach(filteredKeys, id: \.self) { key in
-                        Button {
-                            selectedKey = key
-                            let current = core.read(key)
-                            if let b = current as? Bool { valueIsBool = true; editAsBool = b }
-                            else { valueIsBool = false; editValue = current.map { "\($0)" } ?? "" }
-                        } label: {
-                            Text(key)
-                                .font(.system(size: 12, design: .monospaced))
-                                .foregroundStyle(palette.onSurface)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(12)
-                                .background(RoundedRectangle(cornerRadius: 12).fill(palette.surfaceVariant))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-            }
-        }
-        .sheet(item: Binding(get: { selectedKey.map(IdentifiableString.init) }, set: { selectedKey = $0?.value })) { wrapped in
-            VStack(alignment: .leading, spacing: 16) {
-                Text(wrapped.value).font(.system(size: 12, design: .monospaced))
-                if valueIsBool {
-                    Toggle("Boolean value", isOn: $editAsBool)
-                } else {
-                    TextField("Value", text: $editValue).textFieldStyle(.roundedBorder)
-                }
-                Button("Save") {
-                    let ok: Bool
-                    if valueIsBool {
-                        ok = core.write(wrapped.value, value: editAsBool, label: wrapped.value, backupStore: backupStore)
-                    } else if let num = Double(editValue) {
-                        ok = core.write(wrapped.value, value: num, label: wrapped.value, backupStore: backupStore)
-                    } else {
-                        ok = core.write(wrapped.value, value: editValue, label: wrapped.value, backupStore: backupStore)
-                    }
-                    resultMessage = ok ? "Saved. Restart to apply." : (core.lastError ?? "Save failed.")
-                    selectedKey = nil
-                }
-                .buttonStyle(.borderedProminent)
-                Spacer()
-            }
-            .padding()
-        }
-        .alert("Result", isPresented: Binding(get: { resultMessage != nil }, set: { if !$0 { resultMessage = nil } })) {
-            Button("OK") { resultMessage = nil }
-        } message: { Text(resultMessage ?? "") }
-    }
+VStack(alignment: .leading, spacing: 2) {
+HStack(spacing: 6) {
+Text("GestaltPal")
+.font(.title2.bold())
+.foregroundStyle(theme.textPrimary)
+Text("iOS 27")
+.font(.caption2.bold())
+.padding(.horizontal, 7)
+.padding(.vertical, 2)
+.background(theme.accent.opacity(0.2))
+.foregroundStyle(theme.accent)
+.clipShape(Capsule())
 }
-
-struct IdentifiableString: Identifiable { var value: String; var id: String { value } }
-
-// MARK: - Backups Tab
-
-struct BackupsView: View {
-    @ObservedObject var core: GestaltCore
-    @ObservedObject var backupStore: BackupStore
-    let palette: M3Palette
-    @State private var restoreMessage: String?
-
-    var body: some View {
-        ScrollView {
-            LazyVStack(spacing: 8) {
-                if backupStore.backups.isEmpty {
-                    Text("No backups yet — one is taken automatically before every write.")
-                        .font(.system(size: 13))
-                        .foregroundStyle(palette.onSurface.opacity(0.5))
-                        .padding(.top, 40)
-                }
-                ForEach(backupStore.backups) { backup in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(backup.label).font(.system(size: 14, weight: .semibold, design: .rounded)).foregroundStyle(palette.onSurface)
-                        Text(backup.timestamp.formatted(date: .abbreviated, time: .shortened))
-                            .font(.system(size: 11)).foregroundStyle(palette.onSurface.opacity(0.5))
-                        Button("Restore this snapshot") {
-                            guard let path = core.plistPath else { return }
-                            let ok = backupStore.restore(backup, to: path)
-                            core.reload()
-                            restoreMessage = ok ? "Restored. Restart to apply." : "Restore failed."
-                        }
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(palette.primary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(14)
-                    .background(RoundedRectangle(cornerRadius: 16).fill(palette.surfaceVariant))
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-        }
-        .alert("Result", isPresented: Binding(get: { restoreMessage != nil }, set: { if !$0 { restoreMessage = nil } })) {
-            Button("OK") { restoreMessage = nil }
-        } message: { Text(restoreMessage ?? "") }
-    }
+Text("(activeSourceLabel) • (cacheExtra.count) keys")
+.font(.caption)
+.foregroundStyle(theme.textSecondary)
 }
-
-// MARK: - Settings Tab
-
-struct SettingsView: View {
-    @ObservedObject var themeStore: ThemeStore
-    let palette: M3Palette
-    @AppStorage("gestaltedit.theme") private var themeRaw: String = AppTheme.system.rawValue
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                Text("Appearance")
-                    .font(.system(size: 22, weight: .bold, design: .rounded))
-                    .foregroundStyle(palette.onSurface)
-                    .padding(.top, 8)
-
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Mode").font(.system(size: 14, weight: .semibold)).foregroundStyle(palette.onSurface.opacity(0.6))
-                    HStack(spacing: 8) {
-                        ForEach(AppTheme.allCases) { theme in
-                            Button { themeRaw = theme.rawValue } label: {
-                                Text(theme.label)
-                                    .font(.system(size: 14, weight: .medium, design: .rounded))
-                                    .foregroundStyle(themeRaw == theme.rawValue ? palette.onPrimary : palette.onSurface)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 12)
-                                    .background(RoundedRectangle(cornerRadius: 16).fill(themeRaw == theme.rawValue ? palette.primary : palette.surfaceVariant))
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Color Theme").font(.system(size: 14, weight: .semibold)).foregroundStyle(palette.onSurface.opacity(0.6))
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 90), spacing: 12)], spacing: 12) {
-                        ForEach(PaletteOption.allCases) { option in
-                            let optionPalette = option.palette(dark: true)
-                            Button { themeStore.paletteOptionRaw = option.rawValue } label: {
-                                VStack(spacing: 8) {
-                                    Circle().fill(optionPalette.primary).frame(width: 36, height: 36)
-                                        .overlay(Circle().stroke(palette.onSurface, lineWidth: themeStore.paletteOptionRaw == option.rawValue ? 2 : 0).padding(-4))
-                                    Text(option.label).font(.system(size: 12, weight: .medium, design: .rounded)).foregroundStyle(palette.onSurface)
-                                }
-                                .padding(.vertical, 10)
-                                .frame(maxWidth: .infinity)
-                                .background(RoundedRectangle(cornerRadius: 16).fill(palette.surfaceVariant))
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("About").font(.system(size: 14, weight: .semibold)).foregroundStyle(palette.onSurface.opacity(0.6))
-                    Text("This app performs plain plist reads/writes. Whether a write succeeds depends entirely on the current sandbox state of this specific iOS build — no bypass logic is included here.")
-                        .font(.system(size: 12))
-                        .foregroundStyle(palette.onSurface.opacity(0.7))
-                        .padding(14)
-                        .background(RoundedRectangle(cornerRadius: 16).fill(palette.surfaceVariant))
-                }
-            }
-            .padding()
-        }
-    }
+Spacer()
+Menu {
+Button {
+autoDetectSystemPlist()
+} label: {
+Label("Auto-Load System Cache", systemImage: "internaldrive")
+}
+Button {
+showImporter = true
+} label: {
+Label("Import Plist File...", systemImage: "folder.badge.plus")
+}
+} label: {
+Image(systemName: "doc.badge.gearshape.fill")
+.font(.title3)
+.foregroundStyle(theme.accent)
+.padding(10)
+.background(theme.cardBackground)
+.clipShape(Circle())
+.overlay(Circle().stroke(theme.cardBorder, lineWidth: 1))
+}
+}
+.padding(.horizontal)
+.padding(.top, 8)
+}
+// MARK: - Custom Tab Switcher
+private var customTabSwitcher: some View {
+HStack(spacing: 8) {
+tabPill(title: "Tweaks ((activePatchCount))", icon: "slider.horizontal.3", index: 0)
+tabPill(title: "Raw Key", icon: "terminal.fill", index: 1)
+tabPill(title: "Backups & UI", icon: "paintbrush.fill", index: 2)
+}
+.padding(5)
+.background(theme.cardBackground)
+.clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+.overlay(
+RoundedRectangle(cornerRadius: 16, style: .continuous)
+.stroke(theme.cardBorder, lineWidth: 1)
+)
+}
+private func tabPill(title: String, icon: String, index: Int) -> some View {
+let isSelected = selectedTab == index
+return Button {
+withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+selectedTab = index
+}
+} label: {
+HStack(spacing: 6) {
+Image(systemName: icon)
+.font(.caption.bold())
+Text(title)
+.font(.caption.bold())
+}
+.frame(maxWidth: .infinity)
+.padding(.vertical, 9)
+.background(isSelected ? theme.accent : Color.clear)
+.foregroundStyle(isSelected ? .white : theme.textSecondary)
+.clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+}
+}
+// MARK: - Tab 1: Curated Spoofs
+private var spoofTabView: some View {
+ScrollView {
+VStack(spacing: 16) {
+ForEach(TweakCategory.allCases, id: .self) { category in
+VStack(alignment: .leading, spacing: 10) {
+Text(category.rawValue.uppercased())
+.font(.caption.bold())
+.tracking(1.1)
+.foregroundStyle(theme.accent)
+.padding(.horizontal, 4)
+ForEach($patches) { $item in
+if item.category == category {
+tweakCard(item: $item)
+}
+}
+}
+}
+}
+.padding()
+}
+}
+private func tweakCard(item: Binding) -> some View {
+let enabled = item.wrappedValue.isEnabled
+return VStack(alignment: .leading, spacing: 10) {
+HStack(spacing: 12) {
+ZStack {
+RoundedRectangle(cornerRadius: 12, style: .continuous)
+.fill(enabled ? theme.accent.opacity(0.22) : theme.backgroundBottom.opacity(0.6))
+.frame(width: 40, height: 40)
+Image(systemName: item.wrappedValue.icon)
+.foregroundStyle(enabled ? theme.accent : theme.textSecondary)
+.font(.body.bold())
+}
+VStack(alignment: .leading, spacing: 2) {
+Text(item.wrappedValue.title)
+.font(.subheadline.bold())
+.foregroundStyle(theme.textPrimary)
+Text(item.wrappedValue.subtitle)
+.font(.caption2)
+.foregroundStyle(theme.textSecondary)
+}
+Spacer()
+Toggle("", isOn: item.isEnabled)
+.labelsHidden()
+.tint(theme.accent)
+}
+if enabled {
+switch item.wrappedValue.value {
+case .int, .string:
+HStack {
+Text("Value:")
+.font(.caption.bold())
+.foregroundStyle(theme.textSecondary)
+TextField("Override value", text: item.editableText)
+.font(.caption.monospaced())
+.foregroundStyle(theme.textPrimary)
+.padding(.horizontal, 10)
+.padding(.vertical, 6)
+.background(theme.backgroundTop.opacity(0.7))
+.clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+}
+case .bool:
+EmptyView()
+}
+}
+}
+.padding(14)
+.background(theme.cardBackground)
+.clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+.overlay(
+RoundedRectangle(cornerRadius: 18, style: .continuous)
+.stroke(enabled ? theme.accent : theme.cardBorder, lineWidth: enabled ? 1.5 : 1)
+)
+}
+// MARK: - Tab 2: Raw CacheExtra Key Injector
+private var customKeyTabView: some View {
+ScrollView {
+VStack(alignment: .leading, spacing: 14) {
+Text("CUSTOM CACHEEXTRA INJECTION")
+.font(.caption.bold())
+.tracking(1.1)
+.foregroundStyle(theme.accent)
+VStack(alignment: .leading, spacing: 12) {
+Text("Obfuscated MobileGestalt Key")
+.font(.caption.bold())
+.foregroundStyle(theme.textSecondary)
+TextField("e.g. +3Uf0Pm5F8Xy7Onyvko0vA", text: $customKey)
+.font(.subheadline.monospaced())
+.foregroundStyle(theme.textPrimary)
+.autocorrectionDisabled()
+.textInputAutocapitalization(.never)
+.padding(12)
+.background(theme.backgroundTop.opacity(0.75))
+.clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+Picker("Data Type", selection: $customType) {
+Text("Boolean").tag(0)
+Text("Integer").tag(1)
+Text("String").tag(2)
+}
+.pickerStyle(.segmented)
+Text("Value")
+.font(.caption.bold())
+.foregroundStyle(theme.textSecondary)
+TextField(customType == 0 ? "true / false" : (customType == 1 ? "2556" : "US"), text: $customValue)
+.font(.subheadline.monospaced())
+.foregroundStyle(theme.textPrimary)
+.autocorrectionDisabled()
+.textInputAutocapitalization(.never)
+.padding(12)
+.background(theme.backgroundTop.opacity(0.75))
+.clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+}
+.padding(16)
+.background(theme.cardBackground)
+.clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+.overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(theme.cardBorder, lineWidth: 1))
+if !cacheExtra.isEmpty {
+Text("LOADED KEYS PREVIEW ((cacheExtra.count))")
+.font(.caption.bold())
+.tracking(1.1)
+.foregroundStyle(theme.accent)
+.padding(.top, 6)
+VStack(spacing: 8) {
+ForEach(Array(cacheExtra.keys.sorted().prefix(15)), id: .self) { k in
+HStack {
+Text(k)
+.font(.caption2.monospaced())
+.foregroundStyle(theme.textPrimary)
+.lineLimit(1)
+Spacer()
+Text("(String(describing: cacheExtra[k] ?? ""))")
+.font(.caption2.monospaced())
+.foregroundStyle(theme.accent)
+.lineLimit(1)
+}
+.padding(.vertical, 4)
+Divider().opacity(0.2)
+}
+}
+.padding(14)
+.background(theme.cardBackground)
+.clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+}
+}
+.padding()
+}
+}
+// MARK: - Tab 3: Backups & Themes
+private var backupsAndThemesTabView: some View {
+ScrollView {
+VStack(alignment: .leading, spacing: 18) {
+VStack(alignment: .leading, spacing: 10) {
+Text("APP THEME")
+.font(.caption.bold())
+.tracking(1.1)
+.foregroundStyle(theme.accent)
+LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+ForEach(themeManager.themes, id: .id) { item in
+let selected = item.id == theme.id
+Button {
+withAnimation {
+themeManager.selectedThemeID = item.id
+}
+} label: {
+HStack(spacing: 10) {
+Circle()
+.fill(item.accent)
+.frame(width: 18, height: 18)
+Text(item.name)
+.font(.caption.bold())
+.foregroundStyle(theme.textPrimary)
+Spacer()
+if selected {
+Image(systemName: "checkmark.circle.fill")
+.foregroundStyle(theme.accent)
+}
+}
+.padding(12)
+.background(theme.cardBackground)
+.clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+.overlay(
+RoundedRectangle(cornerRadius: 14, style: .continuous)
+.stroke(selected ? theme.accent : theme.cardBorder, lineWidth: selected ? 1.5 : 1)
+)
+}
+}
+}
+}
+VStack(alignment: .leading, spacing: 10) {
+HStack {
+Text("LOCAL PLIST SNAPSHOTS")
+.font(.caption.bold())
+.tracking(1.1)
+.foregroundStyle(theme.accent)
+Spacer()
+Button("Create Backup") {
+createBackupSnapshot(label: "Manual Snapshot")
+}
+.font(.caption.bold())
+.foregroundStyle(theme.accent)
+}
+if snapshots.isEmpty {
+Text("No backups yet. A snapshot is automatically saved before writing to disk.")
+.font(.caption)
+.foregroundStyle(theme.textSecondary)
+.padding()
+.frame(maxWidth: .infinity, alignment: .leading)
+.background(theme.cardBackground)
+.clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+} else {
+ForEach(snapshots) { snap in
+HStack {
+VStack(alignment: .leading, spacing: 2) {
+Text(snap.label)
+.font(.subheadline.bold())
+.foregroundStyle(theme.textPrimary)
+Text(snap.date.formatted(date: .abbreviated, time: .shortened))
+.font(.caption2)
+.foregroundStyle(theme.textSecondary)
+}
+Spacer()
+Button("Restore") {
+restoreSnapshot(snap)
+}
+.font(.caption.bold())
+.padding(.horizontal, 12)
+.padding(.vertical, 6)
+.background(theme.accent.opacity(0.2))
+.foregroundStyle(theme.accent)
+.clipShape(Capsule())
+}
+.padding(12)
+.background(theme.cardBackground)
+.clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+}
+}
+}
+}
+.padding()
+}
+}
+// MARK: - Bottom Action Dock
+private var bottomActionDock: some View {
+HStack(spacing: 12) {
+Button {
+exportPatchedPlist()
+} label: {
+HStack(spacing: 6) {
+Image(systemName: "square.and.arrow.up")
+Text("Export")
+}
+.font(.subheadline.bold())
+.foregroundStyle(theme.textPrimary)
+.frame(maxWidth: .infinity)
+.padding(.vertical, 14)
+.background(theme.cardBackground)
+.clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+.overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(theme.cardBorder, lineWidth: 1))
+}
+Button {
+applyDirectToCache()
+} label: {
+HStack(spacing: 6) {
+Image(systemName: "bolt.fill")
+Text("Apply Spoof")
+}
+.font(.subheadline.bold())
+.foregroundStyle(.white)
+.frame(maxWidth: .infinity)
+.padding(.vertical, 14)
+.background(
+LinearGradient(
+colors: [theme.accent, theme.secondaryAccent],
+startPoint: .leading,
+endPoint: .trailing
+)
+)
+.clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+}
+}
+.padding(.horizontal)
+.padding(.vertical, 10)
+.background(theme.backgroundBottom.opacity(0.95))
+}
+private func statusToast(text: String, isError: Bool) -> some View {
+HStack(spacing: 8) {
+Image(systemName: isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+.foregroundStyle(isError ? .red : .green)
+Text(text)
+.font(.caption.weight(.medium))
+.foregroundStyle(theme.textPrimary)
+Spacer()
+}
+.padding(10)
+.background(theme.cardBackground)
+.clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+.overlay(
+RoundedRectangle(cornerRadius: 12, style: .continuous)
+.stroke(isError ? Color.red.opacity(0.4) : Color.green.opacity(0.4), lineWidth: 1)
+)
+}
+// MARK: - Core Plist Engine
+private func autoDetectSystemPlist() {
+for path in gestaltPaths {
+if FileManager.default.fileExists(atPath: path) {
+do {
+let data = try Data(contentsOf: URL(fileURLWithPath: path))
+try loadPlistData(data, label: "System Cache")
+showStatus("Loaded live system MobileGestalt cache", error: false)
+return
+} catch {
+showStatus("Found cache but read failed: (error.localizedDescription)", error: true)
+return
+}
+}
+}
+if rootPlist.isEmpty {
+rootPlist = ["CacheExtra": [:]]
+cacheExtra = [:]
+activeSourceLabel = "Blank Patch Template"
+}
+}
+private func handleImport(_ result: Result<[URL], Error>) {
+switch result {
+case .success(let urls):
+guard let url = urls.first else { return }
+let access = url.startAccessingSecurityScopedResource()
+defer { if access { url.stopAccessingSecurityScopedResource() } }
+do {
+let data = try Data(contentsOf: url)
+try loadPlistData(data, label: url.lastPathComponent)
+showStatus("Imported (url.lastPathComponent)", error: false)
+} catch {
+showStatus("Invalid plist: (error.localizedDescription)", error: true)
+}
+case .failure(let err):
+showStatus("Import failed: (err.localizedDescription)", error: true)
+}
+}
+private func loadPlistData(_ data: Data, label: String) throws {
+guard let dict = try PropertyListSerialization.propertyList(from: data, options: .mutableContainersAndLeaves, format: nil) as? [String: Any] else {
+throw NSError(domain: "GestaltPal", code: 10, userInfo: [NSLocalizedDescriptionKey: "Root object is not a dictionary"])
+}
+self.rootPlist = dict
+self.cacheExtra = (dict["CacheExtra"] as? [String: Any]) ?? [:]
+self.activeSourceLabel = label
+}
+private func generatePatchedBinaryData() throws -> Data {
+var updatedRoot: [String: Any] = rootPlist.isEmpty ? [:] : rootPlist
+var updatedExtra = cacheExtra
+for item in patches where item.isEnabled {
+switch item.value {
+case .bool(let b):
+updatedExtra[item.key] = b
+case .int:
+if let parsed = Int(item.editableText.trimmingCharacters(in: .whitespaces)) {
+updatedExtra[item.key] = parsed
+}
+case .string:
+updatedExtra[item.key] = item.editableText
+}
+}
+let trimmedCustomKey = customKey.trimmingCharacters(in: .whitespacesAndNewlines)
+if !trimmedCustomKey.isEmpty {
+let val = customValue.trimmingCharacters(in: .whitespacesAndNewlines)
+switch customType {
+case 0:
+updatedExtra[trimmedCustomKey] = (val.lowercased() == "true" || val == "1")
+case 1:
+if let num = Int(val) { updatedExtra[trimmedCustomKey] = num }
+default:
+updatedExtra[trimmedCustomKey] = val
+}
+}
+updatedRoot["CacheExtra"] = updatedExtra
+return try PropertyListSerialization.data(fromPropertyList: updatedRoot, format: .binary, options: 0)
+}
+private func applyDirectToCache() {
+createBackupSnapshot(label: "Auto-Backup Before Apply")
+do {
+let patchedData = try generatePatchedBinaryData()
+let targetPath = gestaltPaths[0]
+try patchedData.write(to: URL(fileURLWithPath: targetPath), options: .atomic)
+showStatus("Patched MobileGestalt cache written!", error: false)
+showRebootPrompt = true
+} catch {
+showStatus("Direct write blocked ((error.localizedDescription)). Tap Export instead.", error: true)
+}
+}
+private func exportPatchedPlist() {
+do {
+let patchedData = try generatePatchedBinaryData()
+exportDoc = PlistBinaryDocument(data: patchedData)
+showExporter = true
+} catch {
+showStatus("Failed to encode binary plist: (error.localizedDescription)", error: true)
+}
+}
+// MARK: - Snapshot Backup System
+private func backupDirectory() -> URL {
+let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+let dir = docs.appendingPathComponent("GestaltSnapshots", isDirectory: true)
+try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+return dir
+}
+private func createBackupSnapshot(label: String) {
+guard !rootPlist.isEmpty,
+let data = try? PropertyListSerialization.data(fromPropertyList: rootPlist, format: .binary, options: 0) else { return }
+let fileName = "snapshot_(Int(Date().timeIntervalSince1970)).plist"
+let fileURL = backupDirectory().appendingPathComponent(fileName)
+do {
+try data.write(to: fileURL)
+let snap = PlistBackupSnapshot(date: Date(), label: label, fileName: fileName)
+snapshots.insert(snap, at: 0)
+saveSnapshotsMetadata()
+showStatus("Saved snapshot: (label)", error: false)
+} catch {
+showStatus("Backup failed: (error.localizedDescription)", error: true)
+}
+}
+private func restoreSnapshot(_ snap: PlistBackupSnapshot) {
+let fileURL = backupDirectory().appendingPathComponent(snap.fileName)
+do {
+let data = try Data(contentsOf: fileURL)
+try loadPlistData(data, label: "Restored: (snap.label)")
+showStatus("Restored (snap.label) into editor", error: false)
+} catch {
+showStatus("Could not load snapshot: (error.localizedDescription)", error: true)
+}
+}
+private func saveSnapshotsMetadata() {
+if let encoded = try? JSONEncoder().encode(snapshots) {
+UserDefaults.standard.set(encoded, forKey: "gestaltpal.snapshots")
+}
+}
+private func loadSavedSnapshots() {
+if let data = UserDefaults.standard.data(forKey: "gestaltpal.snapshots"),
+let decoded = try? JSONDecoder().decode([PlistBackupSnapshot].self, from: data) {
+snapshots = decoded
+}
+}
+private func showStatus(_ text: String, error: Bool) {
+withAnimation {
+statusBanner = (text, error)
+}
+}
+}
+// MARK: - Binary Plist FileDocument
+struct PlistBinaryDocument: FileDocument {
+static var readableContentTypes: [UTType] { [.propertyList] }
+var data: Data
+init(data: Data) {
+self.data = data
+}
+init(configuration: ReadConfiguration) throws {
+data = configuration.file.regularFileContents ?? Data()
+}
+func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+FileWrapper(regularFileWithContents: data)
+}
+}
+// MARK: - Hex Color Helper
+extension Color {
+init(hex: String) {
+let cleaned = hex.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "#", with: "")
+var rgb: UInt64 = 0
+Scanner(string: cleaned).scanHexInt64(&rgb)
+let r = Double((rgb >> 16) & 0xFF) / 255.0
+let g = Double((rgb >> 8) & 0xFF) / 255.0
+let b = Double(rgb & 0xFF) / 255.0
+self.init(red: r, green: g, blue: b)
+}
 }
